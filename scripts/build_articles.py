@@ -28,11 +28,23 @@ import html
 import json
 import os
 import re
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "articles", "src")
 OUT = os.path.join(ROOT, "articles")
 SITE = "https://yuxu-tencho.github.io/haishin-trend/"
+MOSHIMO_A_ID = "5961798"  # もしもアフィリエイトのID（楽天市場のどこでもリンク用）
+
+
+def rakuten_link(keyword):
+    """もしも経由の楽天市場 検索結果リンク（どこでもリンクと同じ形式）"""
+    target = "https://search.rakuten.co.jp/search/mall/" + urllib.parse.quote(keyword) + "/"
+    return ("https://af.moshimo.com/af/c/click?a_id=" + MOSHIMO_A_ID +
+            "&p_id=54&pc_id=54&pl_id=616&url=" + urllib.parse.quote(target, safe=""))
+
+
+IMPRESSION = f'<img src="https://i.moshimo.com/af/i/impression?a_id={MOSHIMO_A_ID}&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;position:absolute" alt="" loading="lazy">'
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">'
 
@@ -69,7 +81,8 @@ blockquote p{margin:0}
 .info td{padding:6px 0;border-bottom:1px solid var(--line)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn{display:inline-block;font-weight:900;font-size:15px;border:2.5px solid #111;border-radius:999px;padding:8px 18px;color:#111;text-decoration:none;box-shadow:3px 3px 0 #111;background:#fff}
-.btn.steam{background:#8be9ff}.btn.off{background:var(--y)}
+.btn.steam{background:#8be9ff}.btn.off{background:var(--y)}.btn.rk{background:#ff8ab4}
+.pr{display:inline-block;font-size:12px;font-weight:700;border:2px solid #111;border-radius:6px;padding:0 8px;background:#fff;margin-top:12px}
 .btn:hover{transform:translate(-1px,-1px)}
 .back{margin:36px 0 0;display:flex;gap:10px;flex-wrap:wrap}
 .cards{display:grid;gap:16px;padding-block:30px}
@@ -191,6 +204,8 @@ def render_article(a):
         btns.append(f'<a class="btn off" href="{esc(a["official"])}" target="_blank" rel="noopener">公式サイト</a>')
     if a.get("steam"):
         btns.append(f'<a class="btn steam" href="{esc(a["steam"])}" target="_blank" rel="noopener">Steamで見る</a>')
+    if a.get("rakuten"):
+        btns.append(f'<a class="btn rk" href="{esc(rakuten_link(a["rakuten"]))}" target="_blank" rel="nofollow sponsored noopener">楽天市場で探す</a>{IMPRESSION}')
     if a.get("store") and "|" in a["store"]:
         label, url = a["store"].split("|", 1)
         btns.append(f'<a class="btn" href="{esc(url.strip())}" target="_blank" rel="noopener">{esc(label.strip())}</a>')
@@ -207,6 +222,7 @@ def render_article(a):
 <div class="band hero"><div class="wrap">{mast('../')}
 <h1 class="dg">{esc(a['title'])}</h1>
 <div class="meta"><span>{esc(a.get('date',''))}</span><span>{esc(a.get('game_ja') or a.get('game',''))}</span></div>
+{'<span class="pr">PR：この記事にはアフィリエイト広告のリンクが含まれます</span>' if a.get('rakuten') else ''}
 </div></div>
 <main class="band"><div class="wrap">
 {body}
