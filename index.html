@@ -90,6 +90,22 @@ footer{font-size:13px;color:var(--mute);padding-top:18px;margin-top:26px;border-
 .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 a.buy{text-decoration:none}
 [hidden]{display:none!important}
+.guide{margin-top:36px}
+.guide h2{margin:0 0 6px}
+.guide>p{margin:0 0 16px;font-weight:700}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.gc{background:var(--card);border:3px solid var(--edge);border-radius:14px;box-shadow:4px 4px 0 var(--edge);padding:14px 16px}
+.gc h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gc h3 i{font-style:normal;font-size:12px;font-weight:900;border:2px solid var(--edge);border-radius:999px;padding:0 8px;color:#111}
+.gc p{margin:0;font-size:14px;line-height:1.7}
+.gc .f{display:block;margin-top:8px;background:var(--soft,#f4f4f7);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
+.gsec{margin:22px 0 10px;font-size:18px}
+.gl2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+a.pill{color:#111;text-decoration:none}
+a.pill:hover{background:#ffe14d}
+.kpihelp{grid-column:1/-1;text-align:right;font-size:13px;font-weight:700;margin-top:-4px}
+.kpihelp a{color:#111}
+
 .cov.round{border-radius:50%}
 #tseg button[aria-pressed=true]{background:#ffe14d;color:#111}
 .c.nt{background:var(--card);color:var(--ink)}
@@ -99,13 +115,14 @@ a.buy:hover{transform:translate(-1px,-1px)}
 </head>
 <body>
 <div class="band hero"><div class="wrap">
-  <div class="mast"><span class="logo dg">配信トレンド速報</span><span class="pill">Twitch視聴データ・過去<span id="ndays">8</span>日間｜<span id="upd">読み込み中</span> 更新</span></div>
+  <div class="mast"><span class="logo dg">配信トレンド速報</span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="pill" href="#guide">数字の見かた</a><span class="pill">Twitch視聴データ・過去<span id="ndays">8</span>日間｜<span id="upd">読み込み中</span> 更新</span></span></div>
   <div class="head">
     <div>
       <h1 class="dg" id="h1">データを読み込んでいます…</h1>
       <p class="lede">配信者がこぞって遊び始めたゲームを、Twitchの同時視聴者数の伸びで毎日ランキング。タイトルを開くと、遊んでいる配信者と購入先が見られます。</p>
     </div>
     <div class="kpis" id="kpis"></div>
+    <div class="kpihelp"><a href="#guide">それぞれの数字の意味はこちら</a></div>
   </div>
 </div></div>
 
@@ -123,6 +140,26 @@ a.buy:hover{transform:translate(-1px,-1px)}
     </div>
   </div>
   <div class="board" id="rows"></div>
+<section class="guide" id="guide">
+    <h2 class="big dg">数字の見かた</h2>
+    <p>どの数字も、Twitch公式APIから約3時間おきに取ってきたデータをもとに計算しています。</p>
+    <div class="gl">
+      <div class="gc"><h3>集計の対象</h3><p>Twitchで<b>日本語で配信している</b>チャンネルが対象です（視聴者の多い順に最大5,000チャンネル）。雑談・音楽・お絵かきなど、ゲーム以外のカテゴリは除いています。平均視聴者が50人未満のゲームはランキングに載せません。</p></div>
+      <div class="gc"><h3>平均視聴者<i style="background:#8be9ff">ゲーム</i></h3><p>そのゲームを配信していた全チャンネルの同時視聴者数を約3時間おきに合計し、1日分を平均した数です。表示しているのは<b>きのう1日分</b>の数字です（集計を始めたばかりの間は、今日これまでの分）。</p></div>
+      <div class="gc"><h3>前日比<i style="background:#19e08a">ゲーム</i></h3><p>きのうの平均視聴者が、その前の日と比べてどれだけ増えたか・減ったかです。「前日比順」はこの数字が大きい順です。</p><span class="f">前日比 ＝（きのう − おととい）÷ おととい</span><p style="margin-top:6px;font-size:13px">おとといが50人未満のときは50人として計算します（少人数からの急増で数字が大きくなりすぎないように）。前の日に集計されていなかったゲームは<b>NEW</b>、比べる日がまだないときは<b>—</b>と表示します。</p></div>
+      <div class="gc"><h3>上の3つの数字<i style="background:#ff8ab4">見出し</i></h3><p><b>1位の前日比</b>：いま表示しているランキング1位のゲームの前日比。<br><b>表示中の視聴者合計</b>：絞り込み後に表示しているゲームの平均視聴者を全部足した数。<br><b>平均配信数</b>：表示中のゲームを配信していたチャンネル数（1日の平均）の合計。</p></div>
+      <div class="gc"><h3>グラフと小さな線</h3><p>上のグラフは、ランキング上位5タイトルの平均視聴者数を日ごとに並べたものです（最大8日分）。ランキングの右にある小さな線は、そのゲームの同じ期間の推移です。</p></div>
+      <div class="gc"><h3>よく遊んでいる配信者</h3><p>ゲームを開くと出る配信者名と人数は、きのうそのゲームを配信していたチャンネルのうち、<b>最大同時視聴者数</b>が多かった上位3チャンネルです。</p></div>
+    </div>
+    <h3 class="gsec dg">配信者タブ</h3>
+    <div class="gl gl2">
+      <div class="gc"><h3>平均同接<i style="background:#ffe14d">配信者</i></h3><p>そのチャンネルが配信していた時間帯に約3時間おきに数えた同時視聴者数の平均です（きのう1日分）。配信していない時間は計算に入れないので、配信時間が短い人でも不利になりません。ランキングはこの順です。</p></div>
+      <div class="gc"><h3>最大同接<i style="background:#ffe14d">配信者</i></h3><p>きのう数えた中で、いちばん多かった同時視聴者数です。</p></div>
+      <div class="gc"><h3>○/○日<i style="background:#ffe14d">配信者</i></h3><p>集計期間のうち、配信していたことが確認できた日数です。例えば「6/8日」なら、8日のうち6日配信していたという意味です。</p></div>
+      <div class="gc"><h3>遊んでいたゲーム（回数）<i style="background:#ffe14d">配信者</i></h3><p>約3時間おきのチェックで、そのゲームを配信していた回数です。回数が多いほど、長く遊んでいたゲームです。</p></div>
+    </div>
+    <p style="margin-top:16px;font-size:13px;font-weight:400">※ 3時間おきのチェックの合間に始まって終わった短い配信は、集計に入らないことがあります。</p>
+  </section>
   <footer>データ：Twitch API（日本語で配信しているチャンネルだけを数時間おきに集計した1日の平均）。配信者ランキングは、配信していた時間帯の平均同時視聴者数の順です。「インディー」「発売30日以内」の絞り込み、価格・購入先は、登録済みのタイトルだけに表示されます。</footer>
 </div></div>
 
