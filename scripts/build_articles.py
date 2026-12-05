@@ -302,6 +302,18 @@ def main():
         json.dump(idx, f, ensure_ascii=False)
     with open(os.path.join(ROOT, "privacy.html"), "w", encoding="utf-8") as f:
         f.write(render_privacy())
+    base = "https://yuxu-tencho.github.io/haishin-trend/"
+    urls = [(base, ""), (base + "articles/", "")]
+    urls += [(base + "articles/" + a["slug"] + ".html", a.get("date", "")) for a in items]
+    urls.append((base + "privacy.html", ""))
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u, d in urls:
+        lm = f"<lastmod>{d}</lastmod>" if d else ""
+        lines.append(f"  <url><loc>{u}</loc>{lm}</url>")
+    lines.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
     print(f"{len(items)} 本の記事を書き出しました")
 
 
