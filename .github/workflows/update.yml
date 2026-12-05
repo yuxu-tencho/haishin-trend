@@ -30,11 +30,14 @@ jobs:
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
           STREAM_LANGUAGE: ja
 
+      - name: 配信者ページを作成
+        run: python scripts/build_streamers.py
+
       - name: データを保存
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data streamers sitemap.xml
           git diff --cached --quiet || git commit -m "データ更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
           git pull --rebase
           git push

@@ -6,6 +6,7 @@ on:
     paths:
       - "articles/src/**"
       - "scripts/build_articles.py"
+      - "scripts/build_streamers.py"
   workflow_dispatch:
 
 permissions:
@@ -26,13 +27,15 @@ jobs:
           python-version: "3.12"
 
       - name: 記事をHTMLに変換
-        run: python scripts/build_articles.py
+        run: |
+          python scripts/build_articles.py
+          python scripts/build_streamers.py
 
       - name: 保存
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add articles privacy.html sitemap.xml
+          git add articles privacy.html sitemap.xml streamers
           git diff --cached --quiet || git commit -m "記事ページを更新"
           git pull --rebase
           git push
