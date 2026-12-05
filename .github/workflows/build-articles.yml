@@ -1,0 +1,38 @@
+name: 記事ページを作成
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "articles/src/**"
+      - "scripts/build_articles.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twitch-trend
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 記事をHTMLに変換
+        run: python scripts/build_articles.py
+
+      - name: 保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles
+          git diff --cached --quiet || git commit -m "記事ページを更新"
+          git pull --rebase
+          git push
