@@ -197,7 +197,7 @@ def mast(depth):
     return f"""<div class="mast"><a class="logo dg" href="{depth}">配信トレンド速報</a><nav class="nav"><a class="pill" href="{depth}">ランキング</a><a class="pill" href="{depth}articles/">記事一覧</a></nav></div>"""
 
 
-FOOT = """<footer>配信トレンド速報は、Twitchの日本語配信の視聴データをもとに個人で運営している非公式サイトです。Twitchおよび各ゲームの権利者とは関係ありません。記事内の配信データは記事作成時点のものです。</footer>"""
+FOOT = """<footer>当サイトはアフィリエイト広告（Amazonアソシエイト、楽天アフィリエイトを含む）を掲載しています。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>配信トレンド速報は、Twitchの日本語配信の視聴データをもとに個人で運営している非公式サイトです。Twitchおよび各ゲームの権利者とは関係ありません。記事内の配信データは記事作成時点のものです。</footer>"""
 
 
 def render_article(a):
