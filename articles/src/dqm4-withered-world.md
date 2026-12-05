@@ -8,6 +8,7 @@ official: https://www.dragonquest.jp/monsters4/
 steam: https://store.steampowered.com/app/3681610/
 release: 2026年12月3日
 platforms: Nintendo Switch 2／Nintendo Switch／PlayStation 5／Xbox Series X|S／PC（Steam・Microsoft Store）
+rakuten: ドラゴンクエストモンスターズ4
 developer: スクウェア・エニックス（開発協力：トーセ）
 ---
 

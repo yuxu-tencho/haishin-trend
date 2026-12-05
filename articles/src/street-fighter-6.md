@@ -8,6 +8,7 @@ official: https://www.streetfighter.com/6/ja-jp
 steam: https://store.steampowered.com/app/1364780/
 release: 2023年6月2日
 platforms: PlayStation 5／PlayStation 4／Xbox Series X|S／PC（Steam）ほか
+rakuten: ストリートファイター6
 developer: カプコン
 ---
 

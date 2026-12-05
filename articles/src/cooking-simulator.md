@@ -8,6 +8,7 @@ steam: https://store.steampowered.com/app/641320/
 store: Epic Games Store|https://store.epicgames.com/p/cooking-simulator-c001e7
 release: 2019年6月6日（Steam版）
 platforms: PC（Steam・Epic Games Store）ほか
+rakuten: クッキングシミュレーター
 developer: Big Cheese Studio
 ---
 

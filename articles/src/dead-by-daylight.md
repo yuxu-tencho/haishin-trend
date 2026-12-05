@@ -8,6 +8,7 @@ official: https://deadbydaylight.com/
 steam: https://store.steampowered.com/app/381210/
 release: 2016年6月14日（PC版）
 platforms: PC（Steam ほか）／PlayStation 5／PlayStation 4／Xbox Series X|S／Xbox One／Nintendo Switch
+rakuten: デッドバイデイライト
 developer: Behaviour Interactive
 ---
 

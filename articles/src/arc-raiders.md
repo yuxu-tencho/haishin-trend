@@ -8,6 +8,7 @@ official: https://arcraiders.com/
 steam: https://store.steampowered.com/app/1808500/
 release: 2025年10月30日
 platforms: PC（Steam・Epic Games Store）／PlayStation 5／Xbox Series X|S
+rakuten: アークレイダース
 developer: Embark Studios
 ---
 
