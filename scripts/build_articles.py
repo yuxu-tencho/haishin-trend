@@ -175,6 +175,8 @@ def parse(path):
 def head(title, desc, url, depth="../"):
     return f"""<!doctype html>
 <html lang="ja"><head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-984YESBJKS"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-984YESBJKS');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}</title>
@@ -197,7 +199,7 @@ def mast(depth):
     return f"""<div class="mast"><a class="logo dg" href="{depth}">配信トレンド速報</a><nav class="nav"><a class="pill" href="{depth}">ランキング</a><a class="pill" href="{depth}articles/">記事一覧</a></nav></div>"""
 
 
-FOOT = """<footer>当サイトはアフィリエイト広告（Amazonアソシエイト、楽天アフィリエイトを含む）を掲載しています。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>配信トレンド速報は、Twitchの日本語配信の視聴データをもとに個人で運営している非公式サイトです。Twitchおよび各ゲームの権利者とは関係ありません。記事内の配信データは記事作成時点のものです。</footer>"""
+FOOT_T = """<footer>当サイトはアフィリエイト広告（Amazonアソシエイト、楽天アフィリエイトを含む）を掲載しています。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。 <a href="{depth}privacy.html">プライバシーポリシー・免責事項</a><br>配信トレンド速報は、Twitchの日本語配信の視聴データをもとに個人で運営している非公式サイトです。Twitchおよび各ゲームの権利者とは関係ありません。記事内の配信データは記事作成時点のものです。</footer>"""
 
 
 def render_article(a):
@@ -232,7 +234,7 @@ def render_article(a):
 <main class="band"><div class="wrap">
 {body}
 <div class="back"><a class="btn off" href="../">今日の配信ランキングを見る</a><a class="btn" href="./">記事一覧へ</a></div>
-{FOOT}
+{FOOT_T.replace("{depth}","../")}
 </div></main>
 </body></html>
 """
@@ -247,7 +249,42 @@ def render_index(items):
 <div class="hbox"><h1 class="dg">記事一覧</h1><img class="stk s1" src="../img/trophy.png" alt=""><img class="stk s2" src="../img/live.png" alt=""></div>
 <div class="meta"><span>配信で注目されているゲームを紹介しています</span></div>
 </div></div>
-<main class="band"><div class="wrap"><div class="cards">{cards}</div>{FOOT}</div></main>
+<main class="band"><div class="wrap"><div class="cards">{cards}</div>{FOOT_T.replace("{depth}","../")}</div></main>
+</body></html>
+"""
+
+
+PRIVACY_MD = """
+## 運営者
+配信トレンド速報（運営：yuxu_tencho）
+
+## アクセス解析について
+当サイトでは、サイトの利用状況を把握するためにGoogleが提供するアクセス解析ツール「Googleアナリティクス」を使用しています。Googleアナリティクスは、トラフィックデータの収集のためにCookieを使用します。このデータは匿名で収集されており、個人を特定するものではありません。Cookieを無効にすることで収集を拒否できますので、お使いのブラウザの設定をご確認ください。詳しくは[Googleのポリシーと規約](https://policies.google.com/technologies/partner-sites?hl=ja)をご覧ください。
+
+## 広告について
+当サイトは、Amazon.co.jpを宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazonアソシエイト・プログラムの参加者です。また、もしもアフィリエイトを通じて楽天市場などのアフィリエイトプログラムにも参加しています。記事やランキング内の「楽天市場で探す」などのリンクには、アフィリエイト広告のリンクが含まれます。
+
+## データの出典について
+ランキングの数値は、Twitch公式APIから取得した日本語配信のデータをもとに、当サイトが独自に集計したものです。当サイトはTwitchおよび各ゲームの権利者とは関係のない、個人が運営する非公式サイトです。
+
+## 免責事項
+当サイトの情報はできる限り正確なものを掲載するよう努めていますが、正確性や安全性を保証するものではありません。価格や発売日などの最新情報は、各公式サイトやストアでご確認ください。当サイトの利用によって生じた損害等について、一切の責任を負いかねます。
+
+## 著作権について
+各ゲームの名称・画像などの著作権は、それぞれの権利者に帰属します。
+"""
+
+
+def render_privacy():
+    return head("プライバシーポリシー・免責事項｜配信トレンド速報", "配信トレンド速報のプライバシーポリシー・免責事項", f"{SITE}privacy.html", "./").replace('href="../', 'href="./').replace('src="../', 'src="./') + f"""
+<div class="band hero"><div class="wrap">{mast('./')}
+<div class="hbox"><h1 class="dg">プライバシーポリシー・免責事項</h1></div>
+</div></div>
+<main class="band"><div class="wrap">
+{md_to_html(PRIVACY_MD)}
+<div class="back"><a class="btn off" href="./">ランキングへ戻る</a></div>
+{FOOT_T.replace("{depth}","./")}
+</div></main>
 </body></html>
 """
 
@@ -263,6 +300,8 @@ def main():
     idx = [{"slug": a["slug"], "title": a["title"], "game": a.get("game", ""), "date": a.get("date", "")} for a in items]
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False)
+    with open(os.path.join(ROOT, "privacy.html"), "w", encoding="utf-8") as f:
+        f.write(render_privacy())
     print(f"{len(items)} 本の記事を書き出しました")
 
 
