@@ -204,7 +204,13 @@ def build_latest(hist, info, now):
         return round(g[key] / d["samples"]) if g and d["samples"] else 0
 
     last = window[-1]
-    cands = sorted(hist["days"][last]["games"], key=lambda k: -hist["days"][last]["games"][k]["v_sum"])
+    # 表示名 → ログイン名（ゲーム詳細の配信者ボタン用）
+    name2login = {}
+    for u in hist.get("users", {}).values():
+        if u.get("name") and u.get("login"):
+            name2login[u["name"]] = u["login"]
+            name2login.setdefault(u["login"], u["login"])
+    cands =sorted(hist["days"][last]["games"], key=lambda k: -hist["days"][last]["games"][k]["v_sum"])
     rows = []
     for gid in cands[:RANK_SIZE * 2]:
         v = [avg(d, gid, "v_sum") for d in window]
@@ -221,7 +227,7 @@ def build_latest(hist, info, now):
             "v": v, "b": b or 0, "e": e,
             "ch": None if not b else round((e - b) / max(b, BASE_FLOOR), 4),  # 前日比
             "st": avg(last, gid, "s_sum"),
-            "s": [[u, fmt_people(x)] for u, x in sorted(top.items(), key=lambda kv: -kv[1])[:3]],
+            "s": [[u, fmt_people(x), name2login.get(u, "")] for u, x in sorted(top.items(), key=lambda kv: -kv[1])[:3]],
             "g": extra.get("genre", ""), "pl": extra.get("platforms", ""), "p": extra.get("price", ""),
             "t": "indie" if extra.get("indie") else ("big" if extra.get("indie") is False else ""),
             "d": extra.get("desc", ""), "url": extra.get("store_url", ""),
