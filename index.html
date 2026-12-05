@@ -103,6 +103,18 @@ footer{font-size:13px;color:var(--mute);padding-top:18px;margin-top:26px;border-
 .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 a.buy{text-decoration:none}
 [hidden]{display:none!important}
+.hbox{position:relative}
+.stk{position:absolute;pointer-events:none;filter:drop-shadow(3px 3px 0 #111)}
+.stk.s1{width:clamp(54px,7vw,96px);top:-34px;right:-14px;transform:rotate(12deg)}
+.stk.s2{width:clamp(34px,4vw,56px);top:38%;left:-30px;transform:rotate(-12deg)}
+.stk.s3{width:clamp(40px,5vw,70px);top:-30px;left:6%;transform:rotate(-10deg)}
+.stk.s4{width:clamp(40px,5vw,68px);top:-34px;right:22%;transform:rotate(8deg)}
+.kpi{position:relative}
+.ki{position:absolute;right:8px;top:8px;height:clamp(24px,3.2vw,42px);width:auto;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.25))}
+.kpi .dg{padding-right:clamp(26px,3.6vw,46px)}
+.ti{height:1.15em;width:auto;vertical-align:-.18em;margin-right:.3em}
+@media(max-width:600px){.stk.s3,.stk.s4{display:none}.stk.s1{top:-26px;right:-8px}.stk.s2{top:-24px;left:-6px}.ki{position:static;display:block;height:26px;margin-bottom:2px}.kpi .dg{padding-right:0}}
+
 .guide{margin-top:36px}
 .guide h2{margin:0 0 6px}
 .guide>p{margin:0 0 16px;font-weight:700}
@@ -131,7 +143,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
   <div class="mast"><span class="logo dg">配信トレンド速報</span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="pill" href="articles/">記事一覧</a><a class="pill" href="#guide">数字の見かた</a><span class="pill">Twitch視聴データ・過去<span id="ndays">8</span>日間｜<span id="upd">読み込み中</span> 更新</span></span></div>
   <div class="head">
     <div>
-      <h1 class="dg" id="h1">データを読み込んでいます…</h1>
+      <div class="hbox"><h1 class="dg" id="h1">データを読み込んでいます…</h1><img class="stk s1" src="img/controller.png" alt=""><img class="stk s2" src="img/mic.png" alt=""><img class="stk s3" src="img/headset.png" alt=""><img class="stk s4" src="img/crown.png" alt=""></div>
       <p class="lede">配信者がこぞって遊び始めたゲームを、Twitchの同時視聴者数の伸びで毎日ランキング。タイトルを開くと、遊んでいる配信者と購入先が見られます。</p>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -146,7 +158,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
 <div class="band" style="padding-top:0"><div class="wrap">
   <div class="bar">
     <div><div class="seg" id="tseg" style="margin-bottom:12px"><button data-t="g" aria-pressed="true">ゲーム</button><button data-t="s" aria-pressed="false">配信者</button></div>
-    <h2 class="big dg" id="bt">急上昇ランキング</h2></div>
+    <h2 class="big dg"><img class="ti" id="bti" src="img/crown.png" alt=""><span id="bt">急上昇ランキング</span></h2></div>
     <div class="ctl" id="gctl">
       <div class="seg" id="fseg"><button data-f="all" aria-pressed="true">すべて</button><button data-f="indie" aria-pressed="false">インディー</button><button data-f="new" aria-pressed="false">発売30日以内</button></div>
       <div class="seg" id="sseg"><button data-s="ch" aria-pressed="true">前日比順</button><button data-s="v" aria-pressed="false">視聴者数順</button></div>
@@ -154,7 +166,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
   </div>
   <div class="board" id="rows"></div>
 <section class="guide" id="guide">
-    <h2 class="big dg">数字の見かた</h2>
+    <h2 class="big dg"><img class="ti" src="img/chart.png" alt="">数字の見かた</h2>
     <p>どの数字も、Twitch公式APIから約3時間おきに取ってきたデータをもとに計算しています。</p>
     <div class="gl">
       <div class="gc"><h3>集計の対象</h3><p>Twitchで<b>日本語で配信している</b>チャンネルが対象です（視聴者の多い順に最大5,000チャンネル）。雑談・音楽・お絵かきなど、ゲーム以外のカテゴリは除いています。平均視聴者が50人未満のゲームはランキングに載せません。</p></div>
@@ -164,7 +176,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
       <div class="gc"><h3>グラフと小さな線</h3><p>上のグラフは、ランキング上位5タイトルの平均視聴者数を日ごとに並べたものです（最大8日分）。ランキングの右にある小さな線は、そのゲームの同じ期間の推移です。</p></div>
       <div class="gc"><h3>よく遊んでいる配信者</h3><p>ゲームを開くと出る配信者名と人数は、きのうそのゲームを配信していたチャンネルのうち、<b>最大同時視聴者数</b>が多かった上位3チャンネルです。</p></div>
     </div>
-    <h3 class="gsec dg">配信者タブ</h3>
+    <h3 class="gsec dg"><img class="ti" src="img/mic.png" alt="">配信者タブ</h3>
     <div class="gl gl2">
       <div class="gc"><h3>平均同接<i style="background:#ffe14d">配信者</i></h3><p>そのチャンネルが配信していた時間帯に約3時間おきに数えた同時視聴者数の平均です（きのう1日分）。配信していない時間は計算に入れないので、配信時間が短い人でも不利になりません。ランキングはこの順です。</p></div>
       <div class="gc"><h3>最大同接<i style="background:#ffe14d">配信者</i></h3><p>きのう数えた中で、いちばん多かった同時視聴者数です。</p></div>
@@ -208,11 +220,11 @@ const sRows=()=>S.length?S.map((p,i)=>{
   const gs=(p.g||[]).map(x=>x[0]);const url="https://www.twitch.tv/"+encodeURIComponent(p.login||"");
   return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(p).replace('class="cov','class="cov round')}<span class="nm">${esc(p.n)}<span class="meta">${esc(gs.slice(0,2).join("・"))}${gs.length?"・":""}<span class="mobv">${fmt(p.e)}人</span></span></span><span class="v dg">${fmt(p.e)}<small>平均同接</small></span><span class="c dg nt">${p.days}/${lab.length}日</span><span class="sp">${spark(p)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div><strong style="font-size:14px">遊んでいたゲーム（確認できた回数）</strong><ul class="chips">${(p.g||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${b}回</em></li>`).join("")}</ul></div><div><dl><dt>最大同接</dt><dd>${(p.pk||0).toLocaleString("ja-JP")}人</dd><dt>配信した日</dt><dd>過去${lab.length}日のうち${p.days}日</dd></dl>${p.login?`<a class="buy" href="${url}" rel="noopener" target="_blank">Twitchで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">配信者のデータはまだありません。</p>`;
 const render=()=>{cur=list();const L=cur[0];
- document.getElementById("gctl").hidden=st.t=="s";document.getElementById("bt").textContent=st.t=="s"?"配信者ランキング":"急上昇ランキング";
+ document.getElementById("gctl").hidden=st.t=="s";document.getElementById("bt").textContent=st.t=="s"?"配信者ランキング":"急上昇ランキング";document.getElementById("bti").src=st.t=="s"?"img/trophy.png":"img/crown.png";
  const early=lab.length<2||st.s=="v";
  document.getElementById("h1").innerHTML=L?`今週いちばん配信で伸びたのは<br><span class="g">「${esc(L.n)}」</span>`:"該当するゲームがありません";
  const tot=cur.reduce((a,g)=>a+g.e,0),ns=cur.reduce((a,g)=>a+(g.st||0),0);
- document.getElementById("kpis").innerHTML=L?`<div class="kpi" style="background:#ff8ab4"><span class="dg">${pct(L.ch)}</span><span>1位の前日比</span></div><div class="kpi" style="background:#8be9ff"><span class="dg">${fmt(tot)}</span><span>表示中の視聴者合計</span></div><div class="kpi" style="background:#b6f25c"><span class="dg">${ns.toLocaleString("ja-JP")}</span><span>平均配信数</span></div>`:"";
+ document.getElementById("kpis").innerHTML=L?`<div class="kpi" style="background:#ff8ab4"><img class="ki" src="img/chart.png" alt=""><span class="dg">${pct(L.ch)}</span><span>1位の前日比</span></div><div class="kpi" style="background:#8be9ff"><img class="ki" src="img/eye.png" alt=""><span class="dg">${fmt(tot)}</span><span>表示中の視聴者合計</span></div><div class="kpi" style="background:#b6f25c"><img class="ki" src="img/live.png" alt=""><span class="dg">${ns.toLocaleString("ja-JP")}</span><span>平均配信数</span></div>`:"";
  document.getElementById("rows").innerHTML=cur.length?cur.map((g,i)=>{
   const meta=[g.g,g.pl].filter(Boolean).map(esc).join("・");
   const dl=[["価格",g.p],["機種",g.pl],["発売",g.days!=null?g.days+"日前":""],["配信数",g.st?g.st.toLocaleString("ja-JP")+"本（平均）":""]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("");
