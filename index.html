@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>配信トレンド速報</title>
+<meta name="description" content="Twitchで配信者に人気が急上昇しているゲームを毎日ランキング。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion-leaning: a loud, game-like ranking people check daily
+   IDEA arcade sticker sheet: chunky black outlines, hard offset shadows, every game its own colour
+   PICTURE 8-day viewer lines for the top 5 risers, each in its game's colour, on a bordered screen
+   COLOUR lemon #ffe14d header band, white / deep #17142e ground, per-game pink cyan orange violet green
+   TYPE Dela Gothic One for titles and numerals + Noto Sans JP
+   LAYOUT laptop: title left / sticker KPIs right on yellow, chart card full width, ranking cards below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17142e);--card:light-dark(#fff,#221e40);--ink:light-dark(#111,#fff);--mute:light-dark(#5b5b6b,#b9b5d6);--edge:#111;--line:light-dark(#ececf2,#332e58);--y:#ffe14d;--pink:#ff3d7f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.dg{font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400;font-variant-numeric:tabular-nums}
+.hero{background:var(--y);color:#111;border-bottom:4px solid #111;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);background-image:radial-gradient(#111 1.2px,transparent 1.4px);background-size:18px 18px;background-position:0 0}
+.hero .wrap{background:transparent}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.logo{background:#111;color:var(--y);padding:4px 12px;font-size:18px;transform:rotate(-2deg);display:inline-block}
+.pill{background:#fff;border:2px solid #111;padding:2px 10px;font-weight:700;font-size:13px}
+.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px 40px;align-items:end;margin-top:22px}
+h1{font-size:clamp(30px,4.6vw,52px);line-height:1.15;letter-spacing:-.01em;margin:0;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:14px 18px}
+h1 .g{color:var(--pink)}
+.lede{margin:14px 0 0;font-size:16px;font-weight:700;max-width:36em;background:#fff;display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 6px;line-height:2}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{border:3px solid #111;box-shadow:5px 5px 0 #111;padding:10px 12px;color:#111}
+.kpi .dg{font-size:clamp(24px,2.8vw,34px);line-height:1.15;display:block;white-space:nowrap}
+.kpi span:last-child{font-size:13px;font-weight:700}
+.screen{margin-top:28px;background:var(--card);border:3px solid var(--edge);box-shadow:7px 7px 0 var(--edge);padding:14px 14px 6px;border-radius:14px}
+.screen h2{margin:0 0 4px;font-size:18px}
+.fig{position:relative;height:clamp(260px,34vw,380px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-size:13px;fill:var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:end;gap:12px 20px;flex-wrap:wrap}
+h2.big{font-size:clamp(24px,3vw,32px);margin:0}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{font:900 14px "Noto Sans JP",sans-serif;background:var(--card);color:var(--ink);border:2.5px solid var(--edge);border-radius:999px;padding:0 16px;min-height:42px;cursor:pointer;box-shadow:3px 3px 0 var(--edge);transition:transform .08s}
+.seg button:hover{transform:translate(-1px,-1px)}
+.seg button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.seg button[aria-pressed=true]{background:var(--pink);color:#fff}
+#sseg button[aria-pressed=true]{background:#00b8ff;color:#111}
+.seg button:focus-visible,summary:focus-visible{outline:3px solid #00b8ff;outline-offset:3px}
+.board{margin-top:18px;display:grid;gap:14px}
+details{background:var(--card);border:3px solid var(--edge);border-radius:14px;box-shadow:5px 5px 0 var(--edge);overflow:hidden}
+summary{display:grid;grid-template-columns:52px 60px minmax(0,1fr) auto auto 110px 18px;gap:14px;align-items:center;list-style:none;cursor:pointer;padding:12px 16px 12px 12px}
+summary::-webkit-details-marker{display:none}
+.rk{width:46px;height:46px;border-radius:50%;border:3px solid var(--edge);display:grid;place-items:center;font-size:20px;background:var(--card);color:var(--ink)}
+.rk.r1{background:#ffcc00;color:#111}.rk.r2{background:#d9dce8;color:#111}.rk.r3{background:#ff9a52;color:#111}
+.cov{width:60px;height:60px;border:3px solid var(--edge);border-radius:10px;display:grid;place-items:center;font-size:28px;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 8px,transparent 8px 16px)}
+.nm{font-weight:900;font-size:18px;line-height:1.35}
+.meta{font-size:13px;color:var(--mute);display:block;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:900;background:var(--pink);color:#fff;border:2px solid var(--edge);border-radius:6px;padding:0 6px;margin-left:8px;vertical-align:3px}
+.v{text-align:right;white-space:nowrap;font-size:18px}
+.v small{display:block;font:700 12px "Noto Sans JP",sans-serif;color:var(--mute)}
+.c{white-space:nowrap;font-size:17px;border:2.5px solid var(--edge);border-radius:999px;padding:2px 12px;background:#19e08a;color:#111}
+.c.dn{background:var(--line);color:var(--ink)}
+.sp svg{width:110px;height:34px;display:block}
+.chev{font-size:22px;font-weight:900;transition:transform .2s}
+details[open] .chev{transform:rotate(90deg)}
+.more{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 36px;padding:16px 18px 20px;border-top:3px dashed var(--line)}
+.more p{margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.chips li{font-size:14px;font-weight:700;border:2px solid var(--edge);border-radius:999px;padding:3px 12px 3px 6px;display:flex;align-items:center;gap:6px}
+.chips i{width:22px;height:22px;border-radius:50%;border:2px solid var(--edge);display:inline-block}
+.chips em{font-style:normal;color:var(--mute);font-size:12px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0 0 14px;font-size:14px}
+dt{color:var(--mute);font-weight:700}dd{margin:0;font-weight:700}
+.buy{display:inline-block;border:3px dashed var(--edge);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:900;background:var(--y);color:#111}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.how div{border:3px solid var(--edge);border-radius:14px;box-shadow:5px 5px 0 var(--edge);padding:16px;color:#111}
+.how h3{margin:6px 0 6px;font-size:18px}
+.how p{margin:0;font-size:15px}
+.how .dg{font-size:22px;width:44px;height:44px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center}
+footer{font-size:13px;color:var(--mute);padding-top:18px;margin-top:26px;border-top:3px dashed var(--line)}
+.mobv{display:none}
+@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.more{grid-template-columns:minmax(0,1fr)}.sp{display:none}summary{grid-template-columns:48px 56px minmax(0,1fr) auto auto 18px}}
+@media(max-width:600px){summary{grid-template-columns:40px 48px minmax(0,1fr) auto;gap:10px;padding:10px}.rk{width:38px;height:38px;font-size:16px}.cov{width:48px;height:48px;font-size:22px}.v,.chev{display:none}.mobv{display:inline}.nm{font-size:16px}.c{font-size:14px;padding:2px 8px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpi{padding:8px}.how{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.chev,.seg button{transition:none}}
+
+.cov{position:relative;overflow:hidden}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+a.buy{text-decoration:none}
+[hidden]{display:none!important}
+.cov.round{border-radius:50%}
+#tseg button[aria-pressed=true]{background:#ffe14d;color:#111}
+.c.nt{background:var(--card);color:var(--ink)}
+.chips li b{font-weight:700}
+a.buy:hover{transform:translate(-1px,-1px)}
+</style>
+</head>
+<body>
+<div class="band hero"><div class="wrap">
+  <div class="mast"><span class="logo dg">配信トレンド速報</span><span class="pill">Twitch視聴データ・過去<span id="ndays">8</span>日間｜<span id="upd">読み込み中</span> 更新</span></div>
+  <div class="head">
+    <div>
+      <h1 class="dg" id="h1">データを読み込んでいます…</h1>
+      <p class="lede">配信者がこぞって遊び始めたゲームを、Twitchの同時視聴者数の伸びで毎日ランキング。タイトルを開くと、遊んでいる配信者と購入先が見られます。</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:8px"><div class="wrap">
+  <div class="screen"><h2>上位5タイトルの平均同時視聴者数</h2><div class="fig" id="fig" role="img" aria-label="上位5タイトルの同時視聴者数の推移"></div></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="bar">
+    <div><div class="seg" id="tseg" style="margin-bottom:12px"><button data-t="g" aria-pressed="true">ゲーム</button><button data-t="s" aria-pressed="false">配信者</button></div>
+    <h2 class="big dg" id="bt">急上昇ランキング</h2></div>
+    <div class="ctl" id="gctl">
+      <div class="seg" id="fseg"><button data-f="all" aria-pressed="true">すべて</button><button data-f="indie" aria-pressed="false">インディー</button><button data-f="new" aria-pressed="false">発売30日以内</button></div>
+      <div class="seg" id="sseg"><button data-s="ch" aria-pressed="true">伸び率順</button><button data-s="v" aria-pressed="false">視聴者数順</button></div>
+    </div>
+  </div>
+  <div class="board" id="rows"></div>
+  <footer>データ：Twitch API（日本語で配信しているチャンネルだけを数時間おきに集計した1日の平均）。配信者ランキングは、配信していた時間帯の平均同時視聴者数の順です。「インディー」「発売30日以内」の絞り込み、価格・購入先は、登録済みのタイトルだけに表示されます。</footer>
+</div></div>
+
+<script>
+{
+const PAL=[["#ff3d7f","#fff"],["#19d17d","#111"],["#7c4dff","#fff"],["#ff8a00","#111"],["#00b8ff","#111"],["#e14bff","#fff"],["#ffcc00","#111"],["#00c2a8","#111"],["#ff4b2b","#fff"],["#4a6cff","#fff"]];
+const chipC=["#ff8ab4","#8be9ff","#ffe14d","#b6f25c","#c9a8ff"];
+const fmt=n=>n>=10000?(n/10000).toFixed(n>=100000?0:1)+"万":n.toLocaleString("ja-JP");
+const pct=x=>x==null?"NEW":(x>=0?"+":"−")+Math.round(Math.abs(x)*100)+"%";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//.test(u||"")?u:"";
+const chv=g=>g.ch==null?1e9:g.ch;
+const st={f:"all",s:"ch",t:location.hash=="#streamers"?"s":"g"};
+let D=[],S=[],lab=[],cur=[];
+const list=()=>D.filter(g=>st.f=="all"||(st.f=="indie"?g.t=="indie":g.days!=null&&g.days<=30)).sort((a,b)=>st.s=="ch"?chv(b)-chv(a):b.e-a.e);
+const spark=g=>{const n=g.v.length-1||1,mx=Math.max(...g.v),mn=Math.min(...g.v),r=mx-mn||1;const pts=g.v.map((v,i)=>(4+i*102/n).toFixed(1)+","+(30-(v-mn)/r*26).toFixed(1)).join(" ");return `<svg viewBox="0 0 110 34" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--edge)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="${g.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`};
+const fig=document.getElementById("fig");
+const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight;const top=cur.slice(0,5);if(!top.length||!W){fig.innerHTML="";return}
+ const N=Math.max(1,lab.length-1);
+ const narrow=W<520,mr=narrow?Math.min(112,W*.36):180,ml=narrow?48:54,mt=14,mb=30,iw=W-ml-mr,ih=H-mt-mb;
+ const mxv=Math.max(10,...top.flatMap(g=>g.v));const step=Math.pow(10,Math.floor(Math.log10(mxv/4)));const tk=[1,2,2.5,5,10].map(m=>m*step).find(s=>mxv/s<=5);const ymax=Math.ceil(mxv/tk)*tk;
+ const x=i=>ml+i*iw/N,y=v=>mt+ih-v/ymax*ih;
+ let s="";for(let v=0;v<=ymax+1e-6;v+=tk){s+=`<line x1="${ml}" x2="${ml+iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1.5"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" style="fill:var(--mute)">${v?fmt(v):"0"}</text>`}
+ lab.forEach((l,i)=>{if(narrow&&(N-i)%2==1)return;s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="fill:var(--mute)">${esc(l)}</text>`});
+ [...top].reverse().forEach(g=>{const lead=g===top[0];const pts=g.v.map((v,i)=>x(i)+","+y(v)).join(" ");s+=`<polyline points="${pts}" fill="none" stroke="var(--edge)" stroke-width="${lead?9:6}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="${g.c}" stroke-width="${lead?5:3}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(N)}" cy="${y(g.e)}" r="${lead?8:6}" fill="${g.c}" stroke="var(--edge)" stroke-width="2.5"/>`});
+ const lbs=top.map(g=>({g,yy:y(g.e)+5})).sort((a,b)=>a.yy-b.yy);for(let i=1;i<lbs.length;i++)if(lbs[i].yy-lbs[i-1].yy<18)lbs[i].yy=lbs[i-1].yy+18;
+ const maxc=Math.max(4,Math.floor((mr-16)/(narrow?13.5:9)));
+ lbs.forEach(({g,yy})=>{const nm=g.n.length>maxc?g.n.slice(0,maxc-1)+"…":g.n;s+=`<text x="${x(N)+14}" y="${yy}" style="font-weight:900">${esc(nm)}${narrow?"":` <tspan style="fill:var(--mute);font-weight:700">${pct(g.ch)}</tspan>`}</text>`});
+ fig.innerHTML=`<svg>${s}</svg>`};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+const cover=g=>`<span class="cov dg" style="background-color:${g.c};color:${g.f}" aria-hidden="true">${g.img?`<img src="${esc(g.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${esc(g.n.slice(0,1))}</b></span>`;
+const sRows=()=>S.length?S.map((p,i)=>{
+  const gs=(p.g||[]).map(x=>x[0]);const url="https://www.twitch.tv/"+encodeURIComponent(p.login||"");
+  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(p).replace('class="cov','class="cov round')}<span class="nm">${esc(p.n)}<span class="meta">${esc(gs.slice(0,2).join("・"))}${gs.length?"・":""}<span class="mobv">${fmt(p.e)}人</span></span></span><span class="v dg">${fmt(p.e)}<small>平均同接</small></span><span class="c dg nt">${p.days}/${lab.length}日</span><span class="sp">${spark(p)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div><strong style="font-size:14px">遊んでいたゲーム（確認できた回数）</strong><ul class="chips">${(p.g||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${b}回</em></li>`).join("")}</ul></div><div><dl><dt>最大同接</dt><dd>${(p.pk||0).toLocaleString("ja-JP")}人</dd><dt>配信した日</dt><dd>過去${lab.length}日のうち${p.days}日</dd></dl>${p.login?`<a class="buy" href="${url}" rel="noopener" target="_blank">Twitchで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">配信者のデータはまだありません。</p>`;
+const render=()=>{cur=list();const L=cur[0];
+ document.getElementById("gctl").hidden=st.t=="s";document.getElementById("bt").textContent=st.t=="s"?"配信者ランキング":"急上昇ランキング";
+ document.getElementById("h1").innerHTML=L?`今週いちばん配信で伸びたのは<br><span class="g">「${esc(L.n)}」</span>`:"該当するゲームがありません";
+ const tot=cur.reduce((a,g)=>a+g.e,0),ns=cur.reduce((a,g)=>a+(g.st||0),0);
+ document.getElementById("kpis").innerHTML=L?`<div class="kpi" style="background:#ff8ab4"><span class="dg">${pct(L.ch)}</span><span>1位の伸び</span></div><div class="kpi" style="background:#8be9ff"><span class="dg">${fmt(tot)}</span><span>表示中の視聴者合計</span></div><div class="kpi" style="background:#b6f25c"><span class="dg">${ns.toLocaleString("ja-JP")}</span><span>平均配信数</span></div>`:"";
+ document.getElementById("rows").innerHTML=cur.length?cur.map((g,i)=>{
+  const meta=[g.g,g.pl].filter(Boolean).map(esc).join("・");
+  const dl=[["価格",g.p],["機種",g.pl],["発売",g.days!=null?g.days+"日前":""],["配信数",g.st?g.st.toLocaleString("ja-JP")+"本（平均）":""]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("");
+  const url=safeUrl(g.url);
+  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(g)}<span class="nm">${esc(g.n)}${g.days!=null&&g.days<=14?'<span class="tag">新作</span>':""}<span class="meta">${meta}${meta?"・":""}<span class="mobv">${fmt(g.e)}人</span></span></span><span class="v dg">${fmt(g.e)}<small>平均視聴者</small></span><span class="c dg${g.ch!=null&&g.ch<0?" dn":""}">${pct(g.ch)}</span><span class="sp">${spark(g)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div>${g.d?`<p>${esc(g.d)}</p>`:""}<strong style="font-size:14px">よく遊んでいる配信者（最大同接）</strong><ul class="chips">${(g.s||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em></li>`).join("")}</ul></div><div>${dl?`<dl>${dl}</dl>`:""}${url?`<a class="buy" href="${esc(url)}" rel="sponsored noopener" target="_blank">ストアで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">この条件に当てはまるゲームはまだありません。</p>`;
+ if(st.t=="s")document.getElementById("rows").innerHTML=sRows();
+ draw()};
+const seg=(id,key,attr)=>document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset[attr];document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+seg("fseg","f","f");seg("sseg","s","s");seg("tseg","t","t");
+document.getElementById("tseg").addEventListener("click",()=>{try{history.replaceState(null,"",st.t=="s"?"#streamers":location.pathname+location.search)}catch(e){}});
+document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==st.t));
+addEventListener("hashchange",()=>{st.t=location.hash=="#streamers"?"s":"g";document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==st.t));render()});
+fetch("data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+ lab=j.labels||[];D=(j.games||[]).map((g,i)=>({...g,c:PAL[i%PAL.length][0],f:PAL[i%PAL.length][1]}));S=(j.streamers||[]).map((p,i)=>({...p,c:PAL[(i+3)%PAL.length][0],f:PAL[(i+3)%PAL.length][1]}));
+ document.getElementById("upd").textContent=j.updated||"";document.getElementById("ndays").textContent=lab.length;
+ render();
+}).catch(()=>{document.getElementById("h1").textContent="データがまだありません";document.getElementById("rows").innerHTML=`<p style="padding:20px 0">data/latest.json が見つかりませんでした。GitHubのActionsで「Twitchデータ更新」を一度実行してください。</p>`;document.getElementById("upd").textContent="—"});
+}
+</script>
+</body>
+</html>
