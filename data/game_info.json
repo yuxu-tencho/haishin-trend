@@ -39,5 +39,46 @@
     "indie": false,
     "desc": "機械に荒らされた地上で物資を集め、地下都市へ持ち帰るPvPvEシューター。",
     "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25A2%25E3%2583%25BC%25E3%2582%25AF%25E3%2583%25AC%25E3%2582%25A4%25E3%2583%2580%25E3%2583%25BC%25E3%2582%25B9%2F"
+  },
+  "Overwatch": {
+    "genre": "チーム対戦シューター",
+    "platforms": "PC / PS5 / PS4 / Xbox / Switch",
+    "release": "2016-05-24",
+    "indie": false,
+    "desc": "ヒーローを選んで5対5で戦うBlizzardのチームシューター。2026年2月に『オーバーウォッチ 2』から名前が戻りました。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25AA%25E3%2583%25BC%25E3%2583%2590%25E3%2583%25BC%25E3%2582%25A6%25E3%2582%25A9%25E3%2583%2583%25E3%2583%2581%2F"
+  },
+  "League of Legends": {
+    "genre": "MOBA",
+    "platforms": "PC",
+    "release": "2009-10-27",
+    "indie": false,
+    "desc": "5対5で相手の本拠地「ネクサス」を壊し合う、Riot Gamesの基本無料MOBA。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2583%25AA%25E3%2583%25BC%25E3%2582%25B0%25E3%2582%25AA%25E3%2583%2596%25E3%2583%25AC%25E3%2582%25B8%25E3%2582%25A7%25E3%2583%25B3%25E3%2583%2589%2F"
+  },
+  "Apex Legends": {
+    "genre": "バトルロイヤル",
+    "platforms": "PC / PS5 / PS4 / Xbox / Switch",
+    "release": "2019-02-04",
+    "indie": false,
+    "desc": "3人1組で最後の1チームを目指す、基本無料のバトルロイヤル。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25A8%25E3%2583%25BC%25E3%2583%259A%25E3%2583%2583%25E3%2582%25AF%25E3%2582%25B9%25E3%2583%25AC%25E3%2582%25B8%25E3%2582%25A7%25E3%2583%25B3%25E3%2582%25BA%2F"
+  },
+  "VALORANT": {
+    "genre": "タクティカルシューター",
+    "platforms": "PC / PS5 / Xbox",
+    "release": "2020-06-02",
+    "indie": false,
+    "desc": "攻撃側と防衛側に分かれて爆弾を設置・解除する、Riot Gamesの5対5シューター。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2583%25B4%25E3%2582%25A1%25E3%2583%25AD%25E3%2583%25A9%25E3%2583%25B3%25E3%2583%2588%2F"
+  },
+  "Grand Theft Auto VI": {
+    "genre": "オープンワールドアクション",
+    "platforms": "PS5 / Xbox Series X|S",
+    "price": "9,800円（通常版・税込）",
+    "release": "2026-11-19",
+    "indie": false,
+    "desc": "2026年11月19日発売のGTAシリーズ最新作。舞台はフロリダがモデルのレオナイダ州。CERO Z。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25B0%25E3%2583%25A9%25E3%2583%25B3%25E3%2583%2589%25E3%2582%25BB%25E3%2583%2595%25E3%2583%2588%25E3%2582%25AA%25E3%2583%25BC%25E3%2583%25886%2F"
   }
 }
