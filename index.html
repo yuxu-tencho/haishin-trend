@@ -143,8 +143,6 @@ a.pill:hover{background:#ffe14d}
 .sbtn:hover em{color:#111}
 .sbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 .sbtn .go{font-style:normal;font-weight:900;font-size:13px;margin-left:2px}
-details.flash{animation:flash 1.6s ease-out}
-@keyframes flash{0%,40%{box-shadow:0 0 0 6px var(--y),5px 5px 0 var(--edge)}100%{box-shadow:5px 5px 0 var(--edge)}}
 a.buy:hover{transform:translate(-1px,-1px)}
 </style>
 </head>
@@ -184,7 +182,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
       <div class="gc"><h3>前日比<i style="background:#19e08a">ゲーム</i></h3><p>きのうの平均視聴者が、その前の日と比べてどれだけ増えたか・減ったかです。「前日比順」はこの数字が大きい順です。</p><span class="f">前日比 ＝（きのう − おととい）÷ おととい</span><p style="margin-top:6px;font-size:13px">おとといが50人未満のときは50人として計算します（少人数からの急増で数字が大きくなりすぎないように）。前の日に集計されていなかったゲームは<b>NEW</b>、比べる日がまだないときは<b>—</b>と表示します。</p></div>
       <div class="gc"><h3>上の3つの数字<i style="background:#ff8ab4">見出し</i></h3><p><b>1位の前日比</b>：いま表示しているランキング1位のゲームの前日比。<br><b>表示中の視聴者合計</b>：絞り込み後に表示しているゲームの平均視聴者を全部足した数。<br><b>平均配信数</b>：表示中のゲームを配信していたチャンネル数（1日の平均）の合計。</p></div>
       <div class="gc"><h3>グラフと小さな線</h3><p>上のグラフは、ランキング上位5タイトルの平均視聴者数を日ごとに並べたものです（最大8日分）。ランキングの右にある小さな線は、そのゲームの同じ期間の推移です。</p></div>
-      <div class="gc"><h3>よく遊んでいる配信者</h3><p>ゲームを開くと出る配信者名と人数は、きのうそのゲームを配信していたチャンネルのうち、<b>最大同時視聴者数</b>が多かった上位3チャンネルです。名前はボタンになっていて、配信者ランキングに載っている人は<b>›</b>でランキング内の詳細へ、載っていない人は<b>↗</b>でTwitchのチャンネルへ移動します。</p></div>
+      <div class="gc"><h3>よく遊んでいる配信者</h3><p>ゲームを開くと出る配信者名と人数は、きのうそのゲームを配信していたチャンネルのうち、<b>最大同時視聴者数</b>が多かった上位3チャンネルです。名前はボタンになっていて、配信者ランキングに載っている人は<b>›</b>で配信者ページ（よく遊ぶゲームや視聴者数の推移）へ、載っていない人は<b>↗</b>でTwitchのチャンネルへ移動します。</p></div>
     </div>
     <h3 class="gsec dg"><img class="ti" src="img/mic.png" alt="">配信者タブ</h3>
     <div class="gl gl2">
@@ -229,12 +227,12 @@ const cover=g=>`<span class="cov dg" style="background-color:${g.c};color:${g.f}
 const sChip=(a,b,lg,k)=>{
   const login=(lg||(/^[A-Za-z0-9_]{3,25}$/.test(a)?a:"")).toLowerCase();
   const inner=`<i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em>`;
-  if(login&&S.some(p=>(p.login||"").toLowerCase()==login))return `<li class="lk"><button type="button" class="sbtn" data-go="${esc(login)}" title="配信者ランキングで見る">${inner}<b class="go" aria-hidden="true">›</b></button></li>`;
+  if(login&&S.some(p=>(p.login||"").toLowerCase()==login))return `<li class="lk"><a class="sbtn" href="streamers/${encodeURIComponent(login)}.html" title="配信者ページを見る">${inner}<b class="go" aria-hidden="true">›</b></a></li>`;
   if(login)return `<li class="lk"><a class="sbtn" href="https://www.twitch.tv/${encodeURIComponent(login)}" target="_blank" rel="noopener" title="Twitchで見る">${inner}<b class="go" aria-hidden="true">↗</b></a></li>`;
   return `<li>${inner}</li>`};
 const sRows=()=>S.length?S.map((p,i)=>{
   const gs=(p.g||[]).map(x=>x[0]);const url="https://www.twitch.tv/"+encodeURIComponent(p.login||"");
-  return `<details id="s-${esc((p.login||"").toLowerCase())}"><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(p).replace('class="cov','class="cov round')}<span class="nm">${esc(p.n)}<span class="meta">${esc(gs.slice(0,2).join("・"))}${gs.length?"・":""}<span class="mobv">${fmt(p.e)}人</span></span></span><span class="v dg">${fmt(p.e)}<small>平均同接</small></span><span class="c dg nt">${p.days}/${lab.length}日</span><span class="sp">${spark(p)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div><strong style="font-size:14px">遊んでいたゲーム（確認できた回数）</strong><ul class="chips">${(p.g||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${b}回</em></li>`).join("")}</ul></div><div><dl><dt>最大同接</dt><dd>${(p.pk||0).toLocaleString("ja-JP")}人</dd><dt>配信した日</dt><dd>過去${lab.length}日のうち${p.days}日</dd></dl>${p.login?`<a class="buy" href="${url}" rel="noopener" target="_blank">Twitchで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">配信者のデータはまだありません。</p>`;
+  return `<details id="s-${esc((p.login||"").toLowerCase())}"><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(p).replace('class="cov','class="cov round')}<span class="nm">${esc(p.n)}<span class="meta">${esc(gs.slice(0,2).join("・"))}${gs.length?"・":""}<span class="mobv">${fmt(p.e)}人</span></span></span><span class="v dg">${fmt(p.e)}<small>平均同接</small></span><span class="c dg nt">${p.days}/${lab.length}日</span><span class="sp">${spark(p)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div><strong style="font-size:14px">遊んでいたゲーム（確認できた回数）</strong><ul class="chips">${(p.g||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${b}回</em></li>`).join("")}</ul></div><div><dl><dt>最大同接</dt><dd>${(p.pk||0).toLocaleString("ja-JP")}人</dd><dt>配信した日</dt><dd>過去${lab.length}日のうち${p.days}日</dd></dl>${p.login?`<a class="buy" href="streamers/${encodeURIComponent(p.login.toLowerCase())}.html" style="border-style:solid;margin:0 8px 8px 0">配信者ページを見る</a><a class="buy" href="${url}" rel="noopener" target="_blank">Twitchで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">配信者のデータはまだありません。</p>`;
 const render=()=>{cur=list();const L=cur[0];
  document.getElementById("gctl").hidden=st.t=="s";document.getElementById("bt").textContent=st.t=="s"?"配信者ランキング":"急上昇ランキング";document.getElementById("bti").src=st.t=="s"?"img/trophy.png":"img/crown.png";
  const early=lab.length<2||st.s=="v";
@@ -249,9 +247,6 @@ const render=()=>{cur=list();const L=cur[0];
  if(st.t=="s")document.getElementById("rows").innerHTML=sRows();
  draw()};
 const seg=(id,key,attr)=>document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset[attr];document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
-document.getElementById("rows").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;
- st.t="s";document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t=="s"));try{history.replaceState(null,"","#streamers")}catch(_){}
- render();const el=document.getElementById("s-"+b.dataset.go);if(!el)return;el.open=true;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")});
 seg("fseg","f","f");seg("sseg","s","s");seg("tseg","t","t");
 document.getElementById("tseg").addEventListener("click",()=>{try{history.replaceState(null,"",st.t=="s"?"#streamers":location.pathname+location.search)}catch(e){}});
 document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==st.t));
