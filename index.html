@@ -216,6 +216,7 @@ fetch("data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r
  lab=j.labels||[];if(lab.length<2){st.s="v";document.querySelectorAll("#sseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s=="v"))}D=(j.games||[]).map((g,i)=>({...g,c:PAL[i%PAL.length][0],f:PAL[i%PAL.length][1]}));S=(j.streamers||[]).map((p,i)=>({...p,c:PAL[(i+3)%PAL.length][0],f:PAL[(i+3)%PAL.length][1]}));
  document.getElementById("upd").textContent=j.updated||"";document.getElementById("ndays").textContent=lab.length;
  render();
+ if(location.hash=="#guide")requestAnimationFrame(()=>document.getElementById("guide").scrollIntoView());
 }).catch(()=>{document.getElementById("h1").textContent="データがまだありません";document.getElementById("rows").innerHTML=`<p style="padding:20px 0">data/latest.json が見つかりませんでした。GitHubのActionsで「Twitchデータ更新」を一度実行してください。</p>`;document.getElementById("upd").textContent="—"});
 }
 </script>
