@@ -62,6 +62,11 @@ a{color:#1f5bd8}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:#fff;border:2px solid #111;padding:2px 12px;font-weight:700;font-size:13px;color:#111;text-decoration:none}
 .pill:hover{background:#111;color:#fff}
+.hbox{position:relative}
+.stk{position:absolute;pointer-events:none;filter:drop-shadow(3px 3px 0 #111)}
+.stk.s1{width:clamp(50px,7vw,84px);bottom:-30px;right:-14px;transform:rotate(12deg)}
+.stk.s2{width:clamp(40px,5vw,64px);top:-40px;left:-26px;transform:rotate(-10deg)}
+.ti{height:1.1em;width:auto;vertical-align:-.15em;margin-right:.3em}
 h1{font-size:clamp(26px,4.2vw,40px);line-height:1.3;margin:22px 0 0;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:16px 20px}
 .meta{margin-top:14px;font-size:14px;font-weight:700;display:flex;gap:8px;flex-wrap:wrap}
 .meta span{background:#fff;border:2px solid #111;border-radius:999px;padding:0 10px}
@@ -209,7 +214,7 @@ def render_article(a):
     if a.get("store") and "|" in a["store"]:
         label, url = a["store"].split("|", 1)
         btns.append(f'<a class="btn" href="{esc(url.strip())}" target="_blank" rel="noopener">{esc(label.strip())}</a>')
-    info = f"""<section class="info"><h2 class="dg">ゲーム情報</h2><table>{table}</table><div class="btns">{''.join(btns)}</div></section>"""
+    info = f"""<section class="info"><h2 class="dg"><img class="ti" src="../img/controller.png" alt="">ゲーム情報</h2><table>{table}</table><div class="btns">{''.join(btns)}</div></section>"""
     body = md_to_html(a["body"])
     # 本文中の <!-- info --> の位置にゲーム情報ボックスを入れる（なければ最初の見出しの前）
     if "&lt;!-- info --&gt;" in body:
@@ -220,7 +225,7 @@ def render_article(a):
     url = f"{SITE}articles/{a['slug']}.html"
     return head(a["title"] + "｜配信トレンド速報", a.get("description", ""), url) + f"""
 <div class="band hero"><div class="wrap">{mast('../')}
-<h1 class="dg">{esc(a['title'])}</h1>
+<div class="hbox"><h1 class="dg">{esc(a['title'])}</h1><img class="stk s1" src="../img/controller.png" alt=""><img class="stk s2" src="../img/headset.png" alt=""></div>
 <div class="meta"><span>{esc(a.get('date',''))}</span><span>{esc(a.get('game_ja') or a.get('game',''))}</span></div>
 {'<span class="pr">PR：この記事にはアフィリエイト広告のリンクが含まれます</span>' if a.get('rakuten') else ''}
 </div></div>
@@ -239,7 +244,7 @@ def render_index(items):
         for a in items)
     return head("記事一覧｜配信トレンド速報", "配信で注目されているゲームの紹介記事一覧", f"{SITE}articles/") + f"""
 <div class="band hero"><div class="wrap">{mast('../')}
-<h1 class="dg">記事一覧</h1>
+<div class="hbox"><h1 class="dg">記事一覧</h1><img class="stk s1" src="../img/trophy.png" alt=""><img class="stk s2" src="../img/live.png" alt=""></div>
 <div class="meta"><span>配信で注目されているゲームを紹介しています</span></div>
 </div></div>
 <main class="band"><div class="wrap"><div class="cards">{cards}</div>{FOOT}</div></main>
