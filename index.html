@@ -119,7 +119,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
     <h2 class="big dg" id="bt">急上昇ランキング</h2></div>
     <div class="ctl" id="gctl">
       <div class="seg" id="fseg"><button data-f="all" aria-pressed="true">すべて</button><button data-f="indie" aria-pressed="false">インディー</button><button data-f="new" aria-pressed="false">発売30日以内</button></div>
-      <div class="seg" id="sseg"><button data-s="ch" aria-pressed="true">伸び率順</button><button data-s="v" aria-pressed="false">視聴者数順</button></div>
+      <div class="seg" id="sseg"><button data-s="ch" aria-pressed="true">前日比順</button><button data-s="v" aria-pressed="false">視聴者数順</button></div>
     </div>
   </div>
   <div class="board" id="rows"></div>
@@ -131,10 +131,10 @@ a.buy:hover{transform:translate(-1px,-1px)}
 const PAL=[["#ff3d7f","#fff"],["#19d17d","#111"],["#7c4dff","#fff"],["#ff8a00","#111"],["#00b8ff","#111"],["#e14bff","#fff"],["#ffcc00","#111"],["#00c2a8","#111"],["#ff4b2b","#fff"],["#4a6cff","#fff"]];
 const chipC=["#ff8ab4","#8be9ff","#ffe14d","#b6f25c","#c9a8ff"];
 const fmt=n=>n>=10000?(n/10000).toFixed(n>=100000?0:1)+"万":n.toLocaleString("ja-JP");
-const pct=x=>x==null?"NEW":(x>=0?"+":"−")+Math.round(Math.abs(x)*100)+"%";
+const pct=x=>x==null?(lab.length<2?"—":"NEW"):(x>=0?"+":"−")+Math.round(Math.abs(x)*100)+"%";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//.test(u||"")?u:"";
-const chv=g=>g.ch==null?1e9:g.ch;
+const chv=g=>g.ch==null?(lab.length>=2&&g.e>=200?1e6+g.e:-1):g.ch;
 const st={f:"all",s:"ch",t:location.hash=="#streamers"?"s":"g"};
 let D=[],S=[],lab=[],cur=[];
 const list=()=>D.filter(g=>st.f=="all"||(st.f=="indie"?g.t=="indie":g.days!=null&&g.days<=30)).sort((a,b)=>st.s=="ch"?chv(b)-chv(a):b.e-a.e);
@@ -159,15 +159,15 @@ const sRows=()=>S.length?S.map((p,i)=>{
   return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(p).replace('class="cov','class="cov round')}<span class="nm">${esc(p.n)}<span class="meta">${esc(gs.slice(0,2).join("・"))}${gs.length?"・":""}<span class="mobv">${fmt(p.e)}人</span></span></span><span class="v dg">${fmt(p.e)}<small>平均同接</small></span><span class="c dg nt">${p.days}/${lab.length}日</span><span class="sp">${spark(p)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div><strong style="font-size:14px">遊んでいたゲーム（確認できた回数）</strong><ul class="chips">${(p.g||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${b}回</em></li>`).join("")}</ul></div><div><dl><dt>最大同接</dt><dd>${(p.pk||0).toLocaleString("ja-JP")}人</dd><dt>配信した日</dt><dd>過去${lab.length}日のうち${p.days}日</dd></dl>${p.login?`<a class="buy" href="${url}" rel="noopener" target="_blank">Twitchで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">配信者のデータはまだありません。</p>`;
 const render=()=>{cur=list();const L=cur[0];
  document.getElementById("gctl").hidden=st.t=="s";document.getElementById("bt").textContent=st.t=="s"?"配信者ランキング":"急上昇ランキング";
- const early=lab.length<3;
- document.getElementById("h1").innerHTML=L?`${early?"いま配信でいちばん見られているのは":"今週いちばん配信で伸びたのは"}<br><span class="g">「${esc(L.n)}」</span>`:"該当するゲームがありません";
+ const early=lab.length<2||st.s=="v";
+ document.getElementById("h1").innerHTML=L?`${early?"いま配信でいちばん見られているのは":"きのうから配信でいちばん伸びたのは"}<br><span class="g">「${esc(L.n)}」</span>`:"該当するゲームがありません";
  const tot=cur.reduce((a,g)=>a+g.e,0),ns=cur.reduce((a,g)=>a+(g.st||0),0);
- document.getElementById("kpis").innerHTML=L?`<div class="kpi" style="background:#ff8ab4"><span class="dg">${early?lab.length+"日目":pct(L.ch)}</span><span>${early?"データ集計中":"1位の伸び"}</span></div><div class="kpi" style="background:#8be9ff"><span class="dg">${fmt(tot)}</span><span>表示中の視聴者合計</span></div><div class="kpi" style="background:#b6f25c"><span class="dg">${ns.toLocaleString("ja-JP")}</span><span>平均配信数</span></div>`:"";
+ document.getElementById("kpis").innerHTML=L?`<div class="kpi" style="background:#ff8ab4"><span class="dg">${pct(L.ch)}</span><span>1位の前日比</span></div><div class="kpi" style="background:#8be9ff"><span class="dg">${fmt(tot)}</span><span>表示中の視聴者合計</span></div><div class="kpi" style="background:#b6f25c"><span class="dg">${ns.toLocaleString("ja-JP")}</span><span>平均配信数</span></div>`:"";
  document.getElementById("rows").innerHTML=cur.length?cur.map((g,i)=>{
   const meta=[g.g,g.pl].filter(Boolean).map(esc).join("・");
   const dl=[["価格",g.p],["機種",g.pl],["発売",g.days!=null?g.days+"日前":""],["配信数",g.st?g.st.toLocaleString("ja-JP")+"本（平均）":""]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("");
   const url=safeUrl(g.url);
-  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(g)}<span class="nm">${esc(g.n)}${g.days!=null&&g.days<=14?'<span class="tag">新作</span>':""}<span class="meta">${meta}${meta?"・":""}<span class="mobv">${fmt(g.e)}人</span></span></span><span class="v dg">${fmt(g.e)}<small>平均視聴者</small></span><span class="c dg${g.ch!=null&&g.ch<0?" dn":""}">${pct(g.ch)}</span><span class="sp">${spark(g)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div>${g.d?`<p>${esc(g.d)}</p>`:""}<strong style="font-size:14px">よく遊んでいる配信者（最大同接）</strong><ul class="chips">${(g.s||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em></li>`).join("")}</ul></div><div>${dl?`<dl>${dl}</dl>`:""}${url?`<a class="buy" href="${esc(url)}" rel="sponsored noopener" target="_blank">ストアで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">この条件に当てはまるゲームはまだありません。</p>`;
+  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(g)}<span class="nm">${esc(g.n)}${g.days!=null&&g.days<=14?'<span class="tag">新作</span>':""}<span class="meta">${meta}${meta?"・":""}<span class="mobv">${fmt(g.e)}人</span></span></span><span class="v dg">${fmt(g.e)}<small>平均視聴者</small></span><span class="c dg${g.ch==null&&lab.length<2||g.ch<0?" dn":""}" title="前日比">${pct(g.ch)}</span><span class="sp">${spark(g)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div>${g.d?`<p>${esc(g.d)}</p>`:""}<strong style="font-size:14px">よく遊んでいる配信者（最大同接）</strong><ul class="chips">${(g.s||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em></li>`).join("")}</ul></div><div>${dl?`<dl>${dl}</dl>`:""}${url?`<a class="buy" href="${esc(url)}" rel="sponsored noopener" target="_blank">ストアで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">この条件に当てはまるゲームはまだありません。</p>`;
  if(st.t=="s")document.getElementById("rows").innerHTML=sRows();
  draw()};
 const seg=(id,key,attr)=>document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset[attr];document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
@@ -176,7 +176,7 @@ document.getElementById("tseg").addEventListener("click",()=>{try{history.replac
 document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==st.t));
 addEventListener("hashchange",()=>{st.t=location.hash=="#streamers"?"s":"g";document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==st.t));render()});
 fetch("data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
- lab=j.labels||[];if(lab.length<3){st.s="v";document.querySelectorAll("#sseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s=="v"))}D=(j.games||[]).map((g,i)=>({...g,c:PAL[i%PAL.length][0],f:PAL[i%PAL.length][1]}));S=(j.streamers||[]).map((p,i)=>({...p,c:PAL[(i+3)%PAL.length][0],f:PAL[(i+3)%PAL.length][1]}));
+ lab=j.labels||[];if(lab.length<2){st.s="v";document.querySelectorAll("#sseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s=="v"))}D=(j.games||[]).map((g,i)=>({...g,c:PAL[i%PAL.length][0],f:PAL[i%PAL.length][1]}));S=(j.streamers||[]).map((p,i)=>({...p,c:PAL[(i+3)%PAL.length][0],f:PAL[(i+3)%PAL.length][1]}));
  document.getElementById("upd").textContent=j.updated||"";document.getElementById("ndays").textContent=lab.length;
  render();
 }).catch(()=>{document.getElementById("h1").textContent="データがまだありません";document.getElementById("rows").innerHTML=`<p style="padding:20px 0">data/latest.json が見つかりませんでした。GitHubのActionsで「Twitchデータ更新」を一度実行してください。</p>`;document.getElementById("upd").textContent="—"});
