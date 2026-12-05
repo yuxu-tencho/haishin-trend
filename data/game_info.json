@@ -1,11 +1,43 @@
 {
-  "ここにTwitch上のゲーム名（英語表記のまま）": {
-    "genre": "協力ホラー",
-    "platforms": "PC / Switch",
-    "price": "¥1,480",
-    "release": "2026-11-23",
+  "DRAGON QUEST MONSTERS: The Withered World": {
+    "genre": "モンスター育成RPG",
+    "platforms": "Switch 2 / Switch / PS5 / Xbox / PC",
+    "price": "7,700円〜（DL版・税込）",
+    "release": "2026-12-03",
+    "indie": false,
+    "desc": "12月3日発売のドラゴンクエストモンスターズ最新作。モンスターを仲間にして配合で強くしていくRPGです。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2583%2589%25E3%2583%25A9%25E3%2582%25B4%25E3%2583%25B3%25E3%2582%25AF%25E3%2582%25A8%25E3%2582%25B9%25E3%2583%2588%25E3%2583%25A2%25E3%2583%25B3%25E3%2582%25B9%25E3%2582%25BF%25E3%2583%25BC%25E3%2582%25BA4%2F"
+  },
+  "Cooking Simulator": {
+    "genre": "料理シミュレーション",
+    "platforms": "PC ほか",
+    "release": "2019-06-06",
     "indie": true,
-    "desc": "ひとこと紹介をここに書くと、ランキングを開いたときに表示されます。",
-    "store_url": "https://（アフィリエイトリンク）"
+    "desc": "物理演算で食材が動く、本格派の料理シミュレーター。失敗も含めて配信で盛り上がるゲームです。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25AF%25E3%2583%2583%25E3%2582%25AD%25E3%2583%25B3%25E3%2582%25B0%25E3%2582%25B7%25E3%2583%259F%25E3%2583%25A5%25E3%2583%25AC%25E3%2583%25BC%25E3%2582%25BF%25E3%2583%25BC%2F"
+  },
+  "Street Fighter 6": {
+    "genre": "格闘ゲーム",
+    "platforms": "PS5 / PS4 / Xbox / PC ほか",
+    "release": "2023-06-02",
+    "indie": false,
+    "desc": "カプコンの格闘ゲーム。ボタンひとつで必殺技が出せるモダン操作で、初心者でも遊びやすい作品です。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25B9%25E3%2583%2588%25E3%2583%25AA%25E3%2583%25BC%25E3%2583%2588%25E3%2583%2595%25E3%2582%25A1%25E3%2582%25A4%25E3%2582%25BF%25E3%2583%25BC6%2F"
+  },
+  "Dead by Daylight": {
+    "genre": "非対称対戦ホラー",
+    "platforms": "PC / PS5 / PS4 / Xbox / Switch",
+    "release": "2016-06-14",
+    "indie": false,
+    "desc": "殺人鬼1人と生存者4人に分かれて戦う、1対4の非対称ホラー。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2583%2587%25E3%2583%2583%25E3%2583%2589%25E3%2583%2590%25E3%2582%25A4%25E3%2583%2587%25E3%2582%25A4%25E3%2583%25A9%25E3%2582%25A4%25E3%2583%2588%2F"
+  },
+  "ARC Raiders": {
+    "genre": "脱出型シューター",
+    "platforms": "PC / PS5 / Xbox",
+    "release": "2025-10-30",
+    "indie": false,
+    "desc": "機械に荒らされた地上で物資を集め、地下都市へ持ち帰るPvPvEシューター。",
+    "store_url": "https://af.moshimo.com/af/c/click?a_id=5961798&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25A2%25E3%2583%25BC%25E3%2582%25AF%25E3%2583%25AC%25E3%2582%25A4%25E3%2583%2580%25E3%2583%25BC%25E3%2582%25B9%2F"
   }
 }
