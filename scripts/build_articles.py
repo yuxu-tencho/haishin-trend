@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""
+記事ページを作るスクリプト
+
+articles/src/*.md（Markdown）から articles/<名前>.html と記事一覧 articles/index.html、
+ランキングページが読む articles/index.json を作ります。
+
+Markdownファイルの先頭には、次のような「記事情報」を書きます。
+
+---
+title: 記事のタイトル
+date: 2026-12-05
+game: Twitch上のゲーム名（ランキングと同じ英語表記）
+game_ja: 日本語のゲーム名
+description: 一覧やSNSに出る短い説明
+official: 公式サイトのURL
+steam: SteamのURL
+store: その他ストアの表示名|URL（任意）
+release: 発売日
+platforms: 対応機種
+developer: 開発・発売
+---
+
+本文は「## 見出し」「### 小見出し」「- 箇条書き」「**太字**」「[文字](URL)」「> 引用」が使えます。
+"""
+import datetime as dt
+import html
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "articles", "src")
+OUT = os.path.join(ROOT, "articles")
+SITE = "https://yuxu-tencho.github.io/haishin-trend/"
+
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">'
+
+CSS = """
+:root{color-scheme:light;--ink:#111;--mute:#5b5b6b;--y:#ffe14d;--pink:#ff3d7f;--line:#ececf2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.85 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:#1f5bd8}
+.dg{font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--y);background-image:radial-gradient(#111 1.2px,transparent 1.4px);background-size:18px 18px;border-bottom:4px solid #111;padding-block:calc(env(safe-area-inset-top,0px) + 20px) 34px;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.wrap{max-width:860px;margin:0 auto}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.logo{background:#111;color:var(--y);padding:4px 12px;font-size:18px;transform:rotate(-2deg);display:inline-block;text-decoration:none}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#fff;border:2px solid #111;padding:2px 12px;font-weight:700;font-size:13px;color:#111;text-decoration:none}
+.pill:hover{background:#111;color:#fff}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.3;margin:22px 0 0;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:16px 20px}
+.meta{margin-top:14px;font-size:14px;font-weight:700;display:flex;gap:8px;flex-wrap:wrap}
+.meta span{background:#fff;border:2px solid #111;border-radius:999px;padding:0 10px}
+main{padding-block:34px 20px}
+.lead{font-size:18px;font-weight:700}
+h2{font-size:24px;line-height:1.4;margin:42px 0 14px;padding:4px 0 4px 14px;border-left:8px solid var(--pink)}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 18px}
+ul{margin:0 0 18px;padding-left:1.3em}
+li{margin:4px 0}
+blockquote{margin:0 0 18px;padding:12px 16px;background:#f6f6f9;border-left:5px solid #111;font-size:15px}
+blockquote p{margin:0}
+.info{border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111;padding:18px 20px;margin:26px 0}
+.info h2{margin:0 0 10px;border:0;padding:0;font-size:20px}
+.info table{width:100%;border-collapse:collapse;font-size:15px}
+.info th{text-align:left;white-space:nowrap;padding:6px 14px 6px 0;color:var(--mute);vertical-align:top;width:6em}
+.info td{padding:6px 0;border-bottom:1px solid var(--line)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-block;font-weight:900;font-size:15px;border:2.5px solid #111;border-radius:999px;padding:8px 18px;color:#111;text-decoration:none;box-shadow:3px 3px 0 #111;background:#fff}
+.btn.steam{background:#8be9ff}.btn.off{background:var(--y)}
+.btn:hover{transform:translate(-1px,-1px)}
+.back{margin:36px 0 0;display:flex;gap:10px;flex-wrap:wrap}
+.cards{display:grid;gap:16px;padding-block:30px}
+.card{display:block;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111;padding:16px 18px;color:#111;text-decoration:none;background:#fff}
+.card:hover{background:#fffbe0}
+.card b{display:block;font-size:19px;line-height:1.45}
+.card span{display:block;font-size:14px;color:var(--mute);margin-top:6px;line-height:1.6}
+.card small{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;border:2px solid #111;border-radius:999px;padding:0 8px}
+footer{font-size:13px;color:var(--mute);border-top:3px dashed var(--line);padding:16px 0 30px;margin-top:30px}
+@media(max-width:600px){body{font-size:16px}h2{font-size:21px}}
+"""
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def inline(t):
+    t = esc(t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+
+    def link(m):
+        url = html.unescape(m.group(2))
+        if not re.match(r"^(https?://|/|\.\.?/|#)", url):
+            return m.group(1)
+        ext = url.startswith("http")
+        attrs = ' target="_blank" rel="noopener"' if ext else ""
+        return f'<a href="{esc(url)}"{attrs}>{m.group(1)}</a>'
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, t)
+
+
+def md_to_html(md):
+    out, para, lst, quote = [], [], [], []
+
+    def flush():
+        if para:
+            out.append("<p>" + inline(" ".join(para)) + "</p>")
+            para.clear()
+        if lst:
+            out.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in lst) + "</ul>")
+            lst.clear()
+        if quote:
+            out.append("<blockquote><p>" + "<br>".join(inline(x) for x in quote) + "</p></blockquote>")
+            quote.clear()
+
+    for raw in md.splitlines():
+        line = raw.rstrip()
+        if not line.strip():
+            flush()
+        elif line.startswith("### "):
+            flush(); out.append(f"<h3>{inline(line[4:])}</h3>")
+        elif line.startswith("## "):
+            flush(); out.append(f"<h2>{inline(line[3:])}</h2>")
+        elif re.match(r"^[-*] ", line):
+            if para or quote:
+                flush()
+            lst.append(line[2:])
+        elif line.startswith(">"):
+            if para or lst:
+                flush()
+            quote.append(line.lstrip("> ").rstrip())
+        else:
+            if lst or quote:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out)
+
+
+def parse(path):
+    text = open(path, encoding="utf-8").read()
+    meta, body = {}, text
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
+    if m:
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip()] = v.strip()
+        body = m.group(2)
+    meta["slug"] = os.path.splitext(os.path.basename(path))[0]
+    meta["body"] = body
+    return meta
+
+
+def head(title, desc, url, depth="../"):
+    return f"""<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="配信トレンド速報">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(url)}">
+<meta property="og:image" content="{SITE}ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}ogp.png">
+<link rel="canonical" href="{esc(url)}">
+{FONTS}
+<style>{CSS}</style>
+</head><body>"""
+
+
+def mast(depth):
+    return f"""<div class="mast"><a class="logo dg" href="{depth}">配信トレンド速報</a><nav class="nav"><a class="pill" href="{depth}">ランキング</a><a class="pill" href="{depth}articles/">記事一覧</a></nav></div>"""
+
+
+FOOT = """<footer>配信トレンド速報は、Twitchの日本語配信の視聴データをもとに個人で運営している非公式サイトです。Twitchおよび各ゲームの権利者とは関係ありません。記事内の配信データは記事作成時点のものです。</footer>"""
+
+
+def render_article(a):
+    rows = [("ゲーム名", a.get("game_ja") or a.get("game", "")), ("発売日", a.get("release", "")),
+            ("対応機種", a.get("platforms", "")), ("開発・発売", a.get("developer", ""))]
+    table = "".join(f"<tr><th>{k}</th><td>{esc(v)}</td></tr>" for k, v in rows if v)
+    btns = []
+    if a.get("official"):
+        btns.append(f'<a class="btn off" href="{esc(a["official"])}" target="_blank" rel="noopener">公式サイト</a>')
+    if a.get("steam"):
+        btns.append(f'<a class="btn steam" href="{esc(a["steam"])}" target="_blank" rel="noopener">Steamで見る</a>')
+    if a.get("store") and "|" in a["store"]:
+        label, url = a["store"].split("|", 1)
+        btns.append(f'<a class="btn" href="{esc(url.strip())}" target="_blank" rel="noopener">{esc(label.strip())}</a>')
+    info = f"""<section class="info"><h2 class="dg">ゲーム情報</h2><table>{table}</table><div class="btns">{''.join(btns)}</div></section>"""
+    body = md_to_html(a["body"])
+    # 本文中の <!-- info --> の位置にゲーム情報ボックスを入れる（なければ最初の見出しの前）
+    if "&lt;!-- info --&gt;" in body:
+        body = body.replace("<p>&lt;!-- info --&gt;</p>", info)
+    else:
+        i = body.find("<h2>")
+        body = body[:i] + info + body[i:] if i >= 0 else body + info
+    url = f"{SITE}articles/{a['slug']}.html"
+    return head(a["title"] + "｜配信トレンド速報", a.get("description", ""), url) + f"""
+<div class="band hero"><div class="wrap">{mast('../')}
+<h1 class="dg">{esc(a['title'])}</h1>
+<div class="meta"><span>{esc(a.get('date',''))}</span><span>{esc(a.get('game_ja') or a.get('game',''))}</span></div>
+</div></div>
+<main class="band"><div class="wrap">
+{body}
+<div class="back"><a class="btn off" href="../">今日の配信ランキングを見る</a><a class="btn" href="./">記事一覧へ</a></div>
+{FOOT}
+</div></main>
+</body></html>
+"""
+
+
+def render_index(items):
+    cards = "".join(
+        f'<a class="card" href="{esc(a["slug"])}.html"><b>{esc(a["title"])}</b><span>{esc(a.get("description",""))}</span><small>{esc(a.get("date",""))}</small></a>'
+        for a in items)
+    return head("記事一覧｜配信トレンド速報", "配信で注目されているゲームの紹介記事一覧", f"{SITE}articles/") + f"""
+<div class="band hero"><div class="wrap">{mast('../')}
+<h1 class="dg">記事一覧</h1>
+<div class="meta"><span>配信で注目されているゲームを紹介しています</span></div>
+</div></div>
+<main class="band"><div class="wrap"><div class="cards">{cards}</div>{FOOT}</div></main>
+</body></html>
+"""
+
+
+def main():
+    items = [parse(os.path.join(SRC, f)) for f in sorted(os.listdir(SRC)) if f.endswith(".md")]
+    items.sort(key=lambda a: (a.get("date", ""), a["slug"]), reverse=True)
+    for a in items:
+        with open(os.path.join(OUT, a["slug"] + ".html"), "w", encoding="utf-8") as f:
+            f.write(render_article(a))
+    with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
+        f.write(render_index(items))
+    idx = [{"slug": a["slug"], "title": a["title"], "game": a.get("game", ""), "date": a.get("date", "")} for a in items]
+    with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(idx, f, ensure_ascii=False)
+    print(f"{len(items)} 本の記事を書き出しました")
+
+
+if __name__ == "__main__":
+    main()

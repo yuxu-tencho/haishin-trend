@@ -45,7 +45,7 @@ EXCLUDE = {
     "Software and Game Development", "Travel & Outdoors", "Food & Drink",
     "Makers & Crafting", "Science & Technology", "Slots", "Virtual Casino",
     "Politics", "Fitness & Health", "Animals, Aquariums, and Zoos", "Always On",
-    "Writing & Reading", "Beauty & Body Art", "Co-working & Studying",
+    "Writing & Reading", "Beauty & Body Art", "Co-working & Studying", "IRL",
 }
 
 
