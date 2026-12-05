@@ -173,7 +173,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
     </div>
     <p style="margin-top:16px;font-size:13px;font-weight:400">※ 3時間おきのチェックの合間に始まって終わった短い配信は、集計に入らないことがあります。</p>
   </section>
-  <footer>データ：Twitch API（日本語で配信しているチャンネルだけを数時間おきに集計した1日の平均）。配信者ランキングは、配信していた時間帯の平均同時視聴者数の順です。「インディー」「発売30日以内」の絞り込み、価格・購入先は、登録済みのタイトルだけに表示されます。</footer>
+  <footer>※当サイトはアフィリエイト広告（もしもアフィリエイト経由の楽天市場など）を利用しています。<br>データ：Twitch API（日本語で配信しているチャンネルだけを数時間おきに集計した1日の平均）。配信者ランキングは、配信していた時間帯の平均同時視聴者数の順です。「インディー」「発売30日以内」の絞り込み、価格・購入先は、登録済みのタイトルだけに表示されます。</footer>
 </div></div>
 
 <script>
@@ -217,7 +217,7 @@ const render=()=>{cur=list();const L=cur[0];
   const meta=[g.g,g.pl].filter(Boolean).map(esc).join("・");
   const dl=[["価格",g.p],["機種",g.pl],["発売",g.days!=null?g.days+"日前":""],["配信数",g.st?g.st.toLocaleString("ja-JP")+"本（平均）":""]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("");
   const url=safeUrl(g.url);
-  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(g)}<span class="nm">${esc(g.n)}${g.days!=null&&g.days<=14?'<span class="tag">新作</span>':""}<span class="meta">${meta}${meta?"・":""}<span class="mobv">${fmt(g.e)}人</span></span></span><span class="v dg">${fmt(g.e)}<small>平均視聴者</small></span><span class="c dg${g.ch==null&&lab.length<2||g.ch<0?" dn":""}" title="前日比">${pct(g.ch)}</span><span class="sp">${spark(g)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div>${g.d?`<p>${esc(g.d)}</p>`:""}<strong style="font-size:14px">よく遊んでいる配信者（最大同接）</strong><ul class="chips">${(g.s||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em></li>`).join("")}</ul></div><div>${dl?`<dl>${dl}</dl>`:""}${ART[g.n]?`<a class="buy" href="articles/${encodeURIComponent(ART[g.n])}.html" style="border-style:solid;margin:0 8px 8px 0">紹介記事を読む</a>`:""}${url?`<a class="buy" href="${esc(url)}" rel="sponsored noopener" target="_blank">ストアで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">この条件に当てはまるゲームはまだありません。</p>`;
+  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(g)}<span class="nm">${esc(g.n)}${g.days!=null&&g.days<=14?'<span class="tag">新作</span>':""}<span class="meta">${meta}${meta?"・":""}<span class="mobv">${fmt(g.e)}人</span></span></span><span class="v dg">${fmt(g.e)}<small>平均視聴者</small></span><span class="c dg${g.ch==null&&lab.length<2||g.ch<0?" dn":""}" title="前日比">${pct(g.ch)}</span><span class="sp">${spark(g)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div>${g.d?`<p>${esc(g.d)}</p>`:""}<strong style="font-size:14px">よく遊んでいる配信者（最大同接）</strong><ul class="chips">${(g.s||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em></li>`).join("")}</ul></div><div>${dl?`<dl>${dl}</dl>`:""}${ART[g.n]?`<a class="buy" href="articles/${encodeURIComponent(ART[g.n])}.html" style="border-style:solid;margin:0 8px 8px 0">紹介記事を読む</a>`:""}${url?`<a class="buy" href="${esc(url)}" rel="sponsored noopener" target="_blank">楽天市場で探す</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">この条件に当てはまるゲームはまだありません。</p>`;
  if(st.t=="s")document.getElementById("rows").innerHTML=sRows();
  draw()};
 const seg=(id,key,attr)=>document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset[attr];document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
