@@ -60,7 +60,14 @@ def http_json(url, headers=None, data=None):
             if e.code == 429 or e.code >= 500:
                 time.sleep(2 ** attempt * 2)
                 continue
-            raise
+            try:
+                detail = e.read().decode("utf-8", "replace")[:300]
+            except Exception:
+                detail = ""
+            hint = ""
+            if "oauth2/token" in url:
+                hint = "（クライアントIDかクライアントの秘密が正しくない可能性があります。GitHubのSecretsを登録し直してください）"
+            raise SystemExit(f"Twitch API エラー {e.code}: {detail} {hint}")
         except urllib.error.URLError:
             time.sleep(2 ** attempt * 2)
     raise RuntimeError("Twitch API が応答しません: " + url)
