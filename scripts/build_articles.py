@@ -34,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "articles", "src")
 OUT = os.path.join(ROOT, "articles")
 SITE = "https://yuxu-tencho.github.io/haishin-trend/"
+CONTACT_URL = "https://github.com/yuxu-tencho/haishin-trend/issues/new"  # 掲載取り下げ・お問い合わせ窓口
 MOSHIMO_A_ID = "5961798"  # もしもアフィリエイトのID（楽天市場のどこでもリンク用）
 
 
@@ -196,7 +197,7 @@ def head(title, desc, url, depth="../"):
 
 
 def mast(depth):
-    return f"""<div class="mast"><a class="logo dg" href="{depth}">配信トレンド速報</a><nav class="nav"><a class="pill" href="{depth}">ランキング</a><a class="pill" href="{depth}articles/">記事一覧</a></nav></div>"""
+    return f"""<div class="mast"><a class="logo dg" href="{depth}">配信トレンド速報</a><nav class="nav"><a class="pill" href="{depth}">ランキング</a><a class="pill" href="{depth}streamers/">配信者</a><a class="pill" href="{depth}articles/">記事一覧</a></nav></div>"""
 
 
 FOOT_T = """<footer>当サイトはアフィリエイト広告（Amazonアソシエイト、楽天アフィリエイトを含む）を掲載しています。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。 <a href="{depth}privacy.html">プライバシーポリシー・免責事項</a><br>配信トレンド速報は、Twitchの日本語配信の視聴データをもとに個人で運営している非公式サイトです。Twitchおよび各ゲームの権利者とは関係ありません。記事内の配信データは記事作成時点のものです。</footer>"""
@@ -267,6 +268,11 @@ PRIVACY_MD = """
 ## データの出典について
 ランキングの数値は、Twitch公式APIから取得した日本語配信のデータをもとに、当サイトが独自に集計したものです。当サイトはTwitchおよび各ゲームの権利者とは関係のない、個人が運営する非公式サイトです。
 
+## 配信者ページについて
+配信者ページの数字（平均・最大の同時視聴者数、配信した日、遊んでいたゲーム）とアイコン画像は、Twitch公式APIで誰でも見られる公開データをもとに自動で作成しています。配信者ご本人や所属事務所とは関係なく、内容について推薦や評価をするものではありません。ページ内の購入リンクはゲームの購入先の案内で、配信者ご本人がすすめているものではありません。
+
+掲載の取り下げを希望される配信者ご本人・関係者の方は、[こちらのフォーム](CONTACT_URL)からTwitchのチャンネル名をお知らせください。確認のうえ、ページとランキングから削除します。
+
 ## 免責事項
 当サイトの情報はできる限り正確なものを掲載するよう努めていますが、正確性や安全性を保証するものではありません。価格や発売日などの最新情報は、各公式サイトやストアでご確認ください。当サイトの利用によって生じた損害等について、一切の責任を負いかねます。
 
@@ -281,12 +287,41 @@ def render_privacy():
 <div class="hbox"><h1 class="dg">プライバシーポリシー・免責事項</h1></div>
 </div></div>
 <main class="band"><div class="wrap">
-{md_to_html(PRIVACY_MD)}
+{md_to_html(PRIVACY_MD.replace("CONTACT_URL", CONTACT_URL))}
 <div class="back"><a class="btn off" href="./">ランキングへ戻る</a></div>
 {FOOT_T.replace("{depth}","./")}
 </div></main>
 </body></html>
 """
+
+
+def write_sitemap(items=None):
+    """サイトマップ（記事・配信者ページ・固定ページ）を書き出す。記事ビルドと配信者ページビルドの両方から呼ぶ"""
+    if items is None:
+        try:
+            with open(os.path.join(OUT, "index.json"), encoding="utf-8") as f:
+                items = json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            items = []
+    urls = [(SITE, ""), (SITE + "articles/", "")]
+    urls += [(SITE + "articles/" + a["slug"] + ".html", a.get("date", "")) for a in items]
+    try:
+        with open(os.path.join(ROOT, "streamers", "state.json"), encoding="utf-8") as f:
+            st = json.load(f)
+        day = st.get("date", "")
+        urls.append((SITE + "streamers/", day))
+        urls += [(SITE + "streamers/" + lg + ".html", day) for lg in st.get("current", [])]
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
+    urls.append((SITE + "privacy.html", ""))
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u, d in urls:
+        lm = f"<lastmod>{d}</lastmod>" if d else ""
+        lines.append(f"  <url><loc>{esc(u)}</loc>{lm}</url>")
+    lines.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
 
 
 def main():
@@ -302,18 +337,7 @@ def main():
         json.dump(idx, f, ensure_ascii=False)
     with open(os.path.join(ROOT, "privacy.html"), "w", encoding="utf-8") as f:
         f.write(render_privacy())
-    base = "https://yuxu-tencho.github.io/haishin-trend/"
-    urls = [(base, ""), (base + "articles/", "")]
-    urls += [(base + "articles/" + a["slug"] + ".html", a.get("date", "")) for a in items]
-    urls.append((base + "privacy.html", ""))
-    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for u, d in urls:
-        lm = f"<lastmod>{d}</lastmod>" if d else ""
-        lines.append(f"  <url><loc>{u}</loc>{lm}</url>")
-    lines.append("</urlset>")
-    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+    write_sitemap(items)
     print(f"{len(items)} 本の記事を書き出しました")
 
 

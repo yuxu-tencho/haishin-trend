@@ -190,8 +190,18 @@ def fmt_people(n):
     return f"{n / 10000:.1f}万人" if n >= 10000 else f"{n:,}人"
 
 
+def load_optout():
+    """掲載をやめてほしいと連絡があった配信者（data/optout.txt に1行1つ、Twitchのログイン名）"""
+    try:
+        with open(os.path.join(ROOT, "data", "optout.txt"), encoding="utf-8") as f:
+            return {l.strip().lower() for l in f if l.strip() and not l.startswith("#")}
+    except FileNotFoundError:
+        return set()
+
+
 def build_latest(hist, info, now):
     today = now.strftime("%Y-%m-%d")
+    optout = load_optout()
     days = sorted(hist["days"])
     done = [d for d in days if d < today]
     window = (done if len(done) >= 2 else days)[-WINDOW:]
@@ -227,7 +237,8 @@ def build_latest(hist, info, now):
             "v": v, "b": b or 0, "e": e,
             "ch": None if not b else round((e - b) / max(b, BASE_FLOOR), 4),  # 前日比
             "st": avg(last, gid, "s_sum"),
-            "s": [[u, fmt_people(x), name2login.get(u, "")] for u, x in sorted(top.items(), key=lambda kv: -kv[1])[:3]],
+            "s": [[u, fmt_people(x), name2login.get(u, "")] for u, x in sorted(top.items(), key=lambda kv: -kv[1])
+                  if name2login.get(u, u).lower() not in optout][:3],
             "g": extra.get("genre", ""), "pl": extra.get("platforms", ""), "p": extra.get("price", ""),
             "t": "indie" if extra.get("indie") else ("big" if extra.get("indie") is False else ""),
             "d": extra.get("desc", ""), "url": extra.get("store_url", ""),
@@ -245,7 +256,8 @@ def build_latest(hist, info, now):
     sl = hist["days"][last].get("streamers", {})
     users = hist.get("users", {})
     srows = []
-    for uid in sorted(sl, key=lambda k: -sl[k]["v_sum"] / max(sl[k]["live"], 1))[:STREAMER_SIZE]:
+    ok = [k for k in sl if users.get(k, {}).get("login", "").lower() not in optout]
+    for uid in sorted(ok, key=lambda k: -sl[k]["v_sum"] / max(sl[k]["live"], 1))[:STREAMER_SIZE]:
         v, gc, ndays = [], {}, 0
         for d in window:
             x = hist["days"][d].get("streamers", {}).get(uid)
