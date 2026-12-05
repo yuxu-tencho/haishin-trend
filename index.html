@@ -128,7 +128,7 @@ a.buy:hover{transform:translate(-1px,-1px)}
 </head>
 <body>
 <div class="band hero"><div class="wrap">
-  <div class="mast"><span class="logo dg">配信トレンド速報</span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="pill" href="#guide">数字の見かた</a><span class="pill">Twitch視聴データ・過去<span id="ndays">8</span>日間｜<span id="upd">読み込み中</span> 更新</span></span></div>
+  <div class="mast"><span class="logo dg">配信トレンド速報</span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="pill" href="articles/">記事一覧</a><a class="pill" href="#guide">数字の見かた</a><span class="pill">Twitch視聴データ・過去<span id="ndays">8</span>日間｜<span id="upd">読み込み中</span> 更新</span></span></div>
   <div class="head">
     <div>
       <h1 class="dg" id="h1">データを読み込んでいます…</h1>
@@ -186,7 +186,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const safeUrl=u=>/^https?:\/\//.test(u||"")?u:"";
 const chv=g=>g.ch==null?(lab.length>=2&&g.e>=200?1e6+g.e:-1):g.ch;
 const st={f:"all",s:"ch",t:location.hash=="#streamers"?"s":"g"};
-let D=[],S=[],lab=[],cur=[];
+let D=[],S=[],lab=[],cur=[],ART={};
 const list=()=>D.filter(g=>st.f=="all"||(st.f=="indie"?g.t=="indie":g.days!=null&&g.days<=30)).sort((a,b)=>st.s=="ch"?chv(b)-chv(a):b.e-a.e);
 const spark=g=>{const n=g.v.length-1||1,mx=Math.max(...g.v),mn=Math.min(...g.v),r=mx-mn||1;const pts=g.v.map((v,i)=>(4+i*102/n).toFixed(1)+","+(30-(v-mn)/r*26).toFixed(1)).join(" ");return `<svg viewBox="0 0 110 34" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--edge)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="${g.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`};
 const fig=document.getElementById("fig");
@@ -217,7 +217,7 @@ const render=()=>{cur=list();const L=cur[0];
   const meta=[g.g,g.pl].filter(Boolean).map(esc).join("・");
   const dl=[["価格",g.p],["機種",g.pl],["発売",g.days!=null?g.days+"日前":""],["配信数",g.st?g.st.toLocaleString("ja-JP")+"本（平均）":""]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("");
   const url=safeUrl(g.url);
-  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(g)}<span class="nm">${esc(g.n)}${g.days!=null&&g.days<=14?'<span class="tag">新作</span>':""}<span class="meta">${meta}${meta?"・":""}<span class="mobv">${fmt(g.e)}人</span></span></span><span class="v dg">${fmt(g.e)}<small>平均視聴者</small></span><span class="c dg${g.ch==null&&lab.length<2||g.ch<0?" dn":""}" title="前日比">${pct(g.ch)}</span><span class="sp">${spark(g)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div>${g.d?`<p>${esc(g.d)}</p>`:""}<strong style="font-size:14px">よく遊んでいる配信者（最大同接）</strong><ul class="chips">${(g.s||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em></li>`).join("")}</ul></div><div>${dl?`<dl>${dl}</dl>`:""}${url?`<a class="buy" href="${esc(url)}" rel="sponsored noopener" target="_blank">ストアで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">この条件に当てはまるゲームはまだありません。</p>`;
+  return `<details><summary><span class="rk dg${i<3?" r"+(i+1):""}">${i+1}</span>${cover(g)}<span class="nm">${esc(g.n)}${g.days!=null&&g.days<=14?'<span class="tag">新作</span>':""}<span class="meta">${meta}${meta?"・":""}<span class="mobv">${fmt(g.e)}人</span></span></span><span class="v dg">${fmt(g.e)}<small>平均視聴者</small></span><span class="c dg${g.ch==null&&lab.length<2||g.ch<0?" dn":""}" title="前日比">${pct(g.ch)}</span><span class="sp">${spark(g)}</span><span class="chev" aria-hidden="true">›</span></summary><div class="more"><div>${g.d?`<p>${esc(g.d)}</p>`:""}<strong style="font-size:14px">よく遊んでいる配信者（最大同接）</strong><ul class="chips">${(g.s||[]).map(([a,b],k)=>`<li><i style="background:${chipC[k%chipC.length]}"></i>${esc(a)}<em>${esc(b)}</em></li>`).join("")}</ul></div><div>${dl?`<dl>${dl}</dl>`:""}${ART[g.n]?`<a class="buy" href="articles/${encodeURIComponent(ART[g.n])}.html" style="border-style:solid;margin:0 8px 8px 0">紹介記事を読む</a>`:""}${url?`<a class="buy" href="${esc(url)}" rel="sponsored noopener" target="_blank">ストアで見る</a>`:""}</div></div></details>`}).join(""):`<p style="padding:20px 0">この条件に当てはまるゲームはまだありません。</p>`;
  if(st.t=="s")document.getElementById("rows").innerHTML=sRows();
  draw()};
 const seg=(id,key,attr)=>document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset[attr];document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
@@ -225,6 +225,7 @@ seg("fseg","f","f");seg("sseg","s","s");seg("tseg","t","t");
 document.getElementById("tseg").addEventListener("click",()=>{try{history.replaceState(null,"",st.t=="s"?"#streamers":location.pathname+location.search)}catch(e){}});
 document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==st.t));
 addEventListener("hashchange",()=>{st.t=location.hash=="#streamers"?"s":"g";document.querySelectorAll("#tseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==st.t));render()});
+fetch("articles/index.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.game&&!ART[x.game])ART[x.game]=x.slug});if(D.length)render()}).catch(()=>{});
 fetch("data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
  lab=j.labels||[];if(lab.length<2){st.s="v";document.querySelectorAll("#sseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s=="v"))}D=(j.games||[]).map((g,i)=>({...g,c:PAL[i%PAL.length][0],f:PAL[i%PAL.length][1]}));S=(j.streamers||[]).map((p,i)=>({...p,c:PAL[(i+3)%PAL.length][0],f:PAL[(i+3)%PAL.length][1]}));
  document.getElementById("upd").textContent=j.updated||"";document.getElementById("ndays").textContent=lab.length;
