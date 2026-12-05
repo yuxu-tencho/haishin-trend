@@ -36,7 +36,7 @@ RANK_SIZE = 50      # latest.json に載せるゲーム数
 STREAMER_SIZE = 50  # latest.json に載せる配信者数
 STREAMER_KEEP = 500 # 過去の日について残す配信者数
 MIN_VIEWERS = 50    # これ未満の平均視聴者数のゲームはランキングから外す
-BASE_FLOOR = 50     # 伸び率の分母の下限（2人→40人で+1900%のような誤差を防ぐ）
+BASE_FLOOR = 50     # 前日比の分母の下限（2人→40人で+1900%のような誤差を防ぐ）
 
 # ゲームではないカテゴリ（雑談など）は除外
 EXCLUDE = {
@@ -208,7 +208,8 @@ def build_latest(hist, info, now):
     rows = []
     for gid in cands[:RANK_SIZE * 2]:
         v = [avg(d, gid, "v_sum") for d in window]
-        e, b = v[-1], v[0]
+        e = v[-1]
+        b = v[-2] if len(v) >= 2 else None  # 前日の平均視聴者数
         if e < MIN_VIEWERS:
             continue
         meta = hist["games"].get(gid, {})
@@ -217,8 +218,8 @@ def build_latest(hist, info, now):
         top = hist["days"][last]["games"][gid]["top"]
         row = {
             "id": gid, "n": name, "img": meta.get("img", ""),
-            "v": v, "b": b, "e": e,
-            "ch": None if b == 0 else round((e - b) / max(b, BASE_FLOOR), 4),
+            "v": v, "b": b or 0, "e": e,
+            "ch": None if not b else round((e - b) / max(b, BASE_FLOOR), 4),  # 前日比
             "st": avg(last, gid, "s_sum"),
             "s": [[u, fmt_people(x)] for u, x in sorted(top.items(), key=lambda kv: -kv[1])[:3]],
             "g": extra.get("genre", ""), "pl": extra.get("platforms", ""), "p": extra.get("price", ""),
