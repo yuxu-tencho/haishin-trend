@@ -34,7 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "articles", "src")
 OUT = os.path.join(ROOT, "articles")
 SITE = "https://yuxu-tencho.github.io/haishin-trend/"
-CONTACT_URL = "https://github.com/yuxu-tencho/haishin-trend/issues/new"  # 掲載取り下げ・お問い合わせ窓口
+CONTACT_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe_vOPRM7Z3MKQhjbHeaYnOVQ8TlW8EKe0a-9LFFY4wdskX0Q/viewform"  # 掲載取り下げ・お問い合わせ窓口
 MOSHIMO_A_ID = "5961798"  # もしもアフィリエイトのID（楽天市場のどこでもリンク用）
 
 
