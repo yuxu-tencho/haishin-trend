@@ -1,0 +1,39 @@
+name: Twitchデータ更新
+
+on:
+  schedule:
+    # 3時間ごと（UTC表記。日本時間でも3時間ごと）。1日8回の平均で順位を出します
+    - cron: "17 */3 * * *"
+  workflow_dispatch: # Actions タブから手動でも実行できる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twitch-trend
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Twitchからデータ取得
+        run: python scripts/fetch_twitch.py
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          STREAM_LANGUAGE: ja
+
+      - name: データを保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "データ更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+          git push
